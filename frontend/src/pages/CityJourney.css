@@ -1,0 +1,394 @@
+.city-journey {
+  height: 350vh;
+  position: relative;
+  background: #00183c;
+}
+
+.city-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: #00183c;
+}
+
+/* CAMERA WORLD */
+.city-world {
+  position: absolute;
+  inset: -15%;
+  transform-origin: center center;
+  overflow: hidden;
+  background: #262363;
+}
+
+.city-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #00183c 0%,
+    #262363 45%,
+    #e692b7 100%
+  );
+}
+
+.city-sun {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: #e692b7;
+  top: 15%;
+  right: 22%;
+  filter: blur(2px);
+  box-shadow: 0 0 100px rgba(230, 146, 183, 0.4);
+}
+
+.city-cloud {
+  position: absolute;
+  width: 180px;
+  height: 35px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  filter: blur(12px);
+}
+
+.cloud-one {
+  top: 25%;
+  left: 12%;
+}
+
+.cloud-two {
+  top: 38%;
+  right: 12%;
+}
+
+/* BUILDINGS */
+.city-background {
+  position: absolute;
+  bottom: 25%;
+  left: 0;
+  width: 100%;
+  height: 40%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 25px;
+}
+
+.building {
+  width: 13%;
+  background: linear-gradient(145deg, #403c86, #00183c);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 12px 0 rgba(255, 255, 255, 0.04);
+}
+
+.building-one {
+  height: 65%;
+}
+
+.building-two {
+  height: 100%;
+}
+
+.building-three {
+  height: 78%;
+}
+
+.building-four {
+  height: 88%;
+}
+
+.building-five {
+  height: 55%;
+}
+
+/* CITY GROUND */
+.city-ground {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 35%;
+  background: #172d51;
+}
+
+.city-road {
+  position: absolute;
+  width: 120%;
+  height: 90px;
+  left: -10%;
+  top: 35%;
+  background: #273c5b;
+  transform: rotate(-7deg);
+  border-top: 2px solid rgba(255, 255, 255, 0.25);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.25);
+}
+
+.city-road::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  border-top: 2px dashed rgba(255, 255, 255, 0.5);
+}
+
+.construction-zone {
+  position: absolute;
+  width: 22%;
+  height: 85%;
+  right: 18%;
+  top: -45%;
+}
+
+.construction-building {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 65%;
+  background: #e692b7;
+  opacity: 0.75;
+}
+
+.crane {
+  position: absolute;
+  width: 5px;
+  height: 130%;
+  background: #e6527b;
+  top: -90%;
+  left: 40%;
+}
+
+.crane::after {
+  content: '';
+  position: absolute;
+  width: 100px;
+  height: 5px;
+  background: #e6527b;
+  top: 0;
+  left: -5px;
+}
+
+.city-park {
+  position: absolute;
+  width: 25%;
+  height: 45%;
+  background: #294e5a;
+  border-radius: 50% 50% 0 0;
+  left: 10%;
+  bottom: 0;
+}
+
+/* NAVBAR */
+.journey-navbar {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 30px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+}
+
+.journey-logo {
+  font-family: var(--font-heading);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.journey-logo span {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: #e6527b;
+  border-radius: 9px;
+}
+
+.journey-location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+/* TEXT SCENES */
+.journey-text {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 9%;
+  transform: translateY(-50%);
+  max-width: 620px;
+  color: white;
+}
+
+.journey-label {
+  color: #f0a8c6;
+  font-size: 10px;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.journey-text h1,
+.journey-text h2 {
+  color: white;
+  font-family: var(--font-heading);
+  font-size: clamp(38px, 5vw, 65px);
+  line-height: 1.2;
+  margin: 25px 0;
+  letter-spacing: -2px;
+}
+
+.journey-text h1 span {
+  color: #f0a8c6;
+}
+
+.journey-text p {
+  max-width: 450px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.scroll-indicator {
+  margin-top: 55px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: white;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.scene-two,
+.scene-three {
+  left: 10%;
+  max-width: 550px;
+}
+
+@media (max-width: 768px) {
+  .journey-text {
+    left: 7%;
+    right: 7%;
+  }
+
+  .journey-text h1,
+  .journey-text h2 {
+    font-size: 38px;
+  }
+
+  .journey-location {
+    font-size: 8px;
+  }
+
+  .city-world {
+    inset: -5%;
+  }
+}
+
+/* Overlay untuk menjaga keterbacaan teks */
+.city-world::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 24, 60, 0.75) 0%,
+    rgba(0, 24, 60, 0.35) 45%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.city-illustration {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+
+/* ================================
+   CITY ILLUSTRATION ANIMATIONS
+================================ */
+
+/* Ukuran ilustrasi */
+.city-illustration {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Mobil pertama */
+.city-car.car-one {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: car-move-one 7s ease-in-out infinite alternate;
+}
+
+/* Mobil kedua */
+.city-car.car-two {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: car-move-two 9s ease-in-out infinite alternate;
+}
+
+/* Bus */
+.city-bus {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bus-move 12s ease-in-out infinite alternate;
+}
+
+/* Gerakan kendaraan */
+@keyframes car-move-one {
+  from {
+    transform: translateX(-15px);
+  }
+  to {
+    transform: translateX(75px);
+  }
+}
+
+@keyframes car-move-two {
+  from {
+    transform: translateX(35px);
+  }
+  to {
+    transform: translateX(-65px);
+  }
+}
+
+@keyframes bus-move {
+  from {
+    transform: translateX(-25px);
+  }
+  to {
+    transform: translateX(65px);
+  }
+}
+
+/* Cahaya Monas */
+@keyframes monas-light {
+  0%, 100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Menghormati pengaturan reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .city-car,
+  .city-bus {
+    animation: none;
+  }
+}

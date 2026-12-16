@@ -1,0 +1,344 @@
+/* Shared Design System for Warga Pages (Deep Indigo #262363, Midnight Navy #00183c, Soft Pink #e692b7, Rose Pink #e6527b) */
+
+.iv-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.iv-eyebrow {
+  display: inline-block;
+  font-family: 'Sora', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--soft-pink);
+  margin-bottom: 0.4rem;
+}
+
+.iv-page-title {
+  font-family: 'Sora', sans-serif;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.iv-page-subtitle {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-top: 0.35rem;
+  max-width: 680px;
+}
+
+/* Cards & Panels */
+.iv-card {
+  background: rgba(38, 35, 99, 0.45);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(230, 146, 183, 0.22);
+  border-radius: 18px;
+  padding: 1.4rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.iv-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(230, 146, 183, 0.48);
+  box-shadow: 0 12px 28px rgba(0, 14, 38, 0.45);
+}
+
+/* KPI Grid */
+.iv-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+.iv-kpi-card {
+  background: linear-gradient(145deg, rgba(38, 35, 99, 0.72), rgba(0, 24, 60, 0.85));
+  border: 1px solid rgba(230, 146, 183, 0.26);
+  border-radius: 18px;
+  padding: 1.35rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.iv-kpi-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--rose-pink), var(--soft-pink));
+}
+
+.iv-kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.65rem;
+}
+
+.iv-kpi-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.iv-kpi-icon {
+  font-size: 1.25rem;
+}
+
+.iv-kpi-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 0.25rem;
+}
+
+.iv-kpi-trend {
+  font-size: 0.78rem;
+  color: var(--soft-pink);
+  font-weight: 600;
+}
+
+/* Grid & Sections */
+.iv-section {
+  margin-bottom: 2.2rem;
+}
+
+.iv-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.iv-section-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.iv-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 1.25rem;
+}
+
+.iv-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+/* Progress Bar */
+.iv-progress-wrap {
+  margin: 0.85rem 0;
+}
+
+.iv-progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.iv-progress-labels b {
+  color: var(--soft-pink);
+}
+
+.iv-progress-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  position: relative;
+}
+
+.iv-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--rose-pink), var(--soft-pink));
+  transition: width 0.4s ease;
+}
+
+.iv-progress-target {
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Badges */
+.iv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.iv-badge-pink {
+  background: rgba(230, 82, 123, 0.2);
+  color: #ff85a6;
+  border: 1px solid rgba(230, 82, 123, 0.4);
+}
+
+.iv-badge-soft {
+  background: rgba(230, 146, 183, 0.18);
+  color: var(--soft-pink);
+  border: 1px solid rgba(230, 146, 183, 0.35);
+}
+
+.iv-badge-success {
+  background: rgba(52, 211, 153, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+.iv-badge-warn {
+  background: rgba(255, 200, 50, 0.18);
+  color: #ffd966;
+  border: 1px solid rgba(255, 200, 50, 0.35);
+}
+
+/* Buttons */
+.iv-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--rose-pink), #f26b91);
+  color: #ffffff;
+  font-family: 'Sora', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.iv-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(230, 82, 123, 0.4);
+}
+
+.iv-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(230, 146, 183, 0.4);
+  color: var(--soft-pink);
+  font-family: 'Sora', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.iv-btn-outline:hover {
+  background: rgba(230, 146, 183, 0.18);
+  color: #ffffff;
+}
+
+/* Form Controls */
+.iv-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  background: rgba(0, 24, 60, 0.6);
+  padding: 1rem;
+  border-radius: 16px;
+  border: 1px solid rgba(230, 146, 183, 0.2);
+}
+
+.iv-input,
+.iv-select,
+.iv-textarea {
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(230, 146, 183, 0.28);
+  background: rgba(0, 24, 60, 0.85);
+  color: #ffffff;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.iv-input:focus,
+.iv-select:focus,
+.iv-textarea:focus {
+  border-color: var(--rose-pink);
+  box-shadow: 0 0 0 3px rgba(230, 82, 123, 0.2);
+}
+
+.iv-input::placeholder,
+.iv-textarea::placeholder {
+  color: rgba(184, 194, 235, 0.55);
+}
+
+/* 4-Stage Report Stepper */
+.iv-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.iv-step {
+  padding: 0.6rem 0.65rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.iv-step.done {
+  background: rgba(38, 35, 99, 0.75);
+  border-color: rgba(230, 146, 183, 0.45);
+  color: #ffffff;
+}
+
+.iv-step.current {
+  background: linear-gradient(135deg, rgba(230, 82, 123, 0.28), rgba(38, 35, 99, 0.85));
+  border-color: var(--rose-pink);
+  color: #ffffff;
+}
+
+.iv-step-num {
+  font-family: 'Sora', sans-serif;
+  font-weight: 800;
+  font-size: 0.7rem;
+  color: var(--soft-pink);
+}
+
+@media (max-width: 720px) {
+  .iv-stepper {
+    grid-template-columns: 1fr 1fr;
+  }
+}

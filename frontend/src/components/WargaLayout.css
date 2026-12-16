@@ -1,0 +1,21 @@
+.warga-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(230, 82, 123, 0.14), transparent 36%),
+    radial-gradient(circle at 88% 12%, rgba(230, 146, 183, 0.12), transparent 34%),
+    linear-gradient(180deg, #00183c 0%, #101b52 48%, #262363 100%);
+  color: var(--off-white);
+}
+
+.warga-content {
+  flex: 1;
+  padding: 2rem 1.5rem 5.5rem;
+}
+
+.warga-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  width: 100%;
+}

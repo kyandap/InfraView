@@ -1,0 +1,213 @@
+.comm-bubble-wrapper {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.comm-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: linear-gradient(135deg, var(--rose-pink), var(--deep-indigo));
+  color: #ffffff;
+  font-family: 'Sora', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(230, 82, 123, 0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.comm-trigger:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(230, 82, 123, 0.55);
+}
+
+.comm-panel {
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  margin-bottom: 12px;
+  background: #071d46;
+  border: 1px solid rgba(230, 146, 183, 0.35);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 8, 25, 0.65);
+}
+
+.comm-header {
+  padding: 1rem 1.15rem;
+  background: linear-gradient(135deg, var(--deep-indigo), var(--midnight-navy));
+  border-bottom: 1px solid rgba(230, 146, 183, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.comm-header h4 {
+  font-size: 0.95rem;
+  color: #ffffff;
+  margin-bottom: 2px;
+}
+
+.comm-header span {
+  font-size: 0.72rem;
+  color: var(--soft-pink);
+}
+
+.comm-close {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #ffffff;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.comm-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: rgba(0, 24, 60, 0.6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.comm-tab {
+  padding: 0.65rem;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.comm-tab.active {
+  color: var(--soft-pink);
+  border-bottom-color: var(--rose-pink);
+  background: rgba(38, 35, 99, 0.45);
+}
+
+.comm-messages {
+  height: 240px;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.comm-msg {
+  padding: 0.7rem 0.9rem;
+  border-radius: 14px;
+  font-size: 0.82rem;
+  max-width: 88%;
+}
+
+.comm-msg.officer {
+  align-self: flex-start;
+  background: rgba(38, 35, 99, 0.75);
+  border: 1px solid rgba(230, 146, 183, 0.25);
+  color: #f8f9fa;
+}
+
+.comm-msg.warga {
+  align-self: flex-end;
+  background: linear-gradient(135deg, var(--rose-pink), #c93d65);
+  color: #ffffff;
+}
+
+.comm-msg-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.68rem;
+  opacity: 0.85;
+  margin-bottom: 4px;
+}
+
+.comm-input-bar {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 24, 60, 0.8);
+}
+
+.comm-input-bar input {
+  flex: 1;
+  padding: 0.55rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 146, 183, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.comm-input-bar button {
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  border: none;
+  background: var(--rose-pink);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.comm-quick-form {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.comm-quick-form select,
+.comm-quick-form input,
+.comm-quick-form textarea {
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid rgba(230, 146, 183, 0.3);
+  background: rgba(0, 24, 60, 0.85);
+  color: #ffffff;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.comm-file-label {
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  border: 1px dashed var(--soft-pink);
+  color: var(--soft-pink);
+  font-size: 0.78rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.comm-submit-btn {
+  padding: 0.65rem;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, var(--rose-pink), var(--soft-pink));
+  color: var(--midnight-navy);
+  font-family: 'Sora', sans-serif;
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.comm-full-link {
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--soft-pink);
+  margin-top: 2px;
+}

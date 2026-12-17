@@ -25,6 +25,13 @@ export default function PuprReportDetail() {
 
   const navigate = useNavigate();
 
+  // Auto-hide toast setelah 3.5 detik
+  useEffect(() => {
+    if (!feedback.message) return;
+    const timer = setTimeout(() => setFeedback({ type: '', message: '' }), 3500);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
   const fetchReportData = async () => {
     const token = localStorage.getItem('infraview_token');
     if (!token) {
@@ -75,7 +82,6 @@ export default function PuprReportDetail() {
 
     setSubmitting(true);
     try {
-      // 1. Update status laporan -> PATCH /api/reports/:id/status ({ status, notes })
       await axios.patch(
         `/api/reports/${id}/status`,
         {
@@ -85,7 +91,6 @@ export default function PuprReportDetail() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
-      // 2. Kirim pesan tanggapan jika diisi -> POST /api/reports/:id/messages ({ message })
       if (replyText.trim()) {
         await axios.post(
           `/api/reports/${id}/messages`,
@@ -111,15 +116,16 @@ export default function PuprReportDetail() {
 
   if (loading) {
     return (
-      <div className="warga-loading">
-        <p>Memuat detail laporan...</p>
+      <div className="skeleton-stack">
+        <div className="skeleton skeleton-header" />
+        <div className="skeleton skeleton-hero" />
       </div>
     );
   }
 
   if (!report) {
     return (
-      <div className="warga-section">
+      <div className="warga-dashboard-wrap">
         <div className="warga-alert-error">Laporan tidak ditemukan</div>
         <Link to="/pupr/laporan" className="warga-action-link">
           ← Kembali ke Laporan Masuk
@@ -129,86 +135,94 @@ export default function PuprReportDetail() {
   }
 
   return (
-    <div className="warga-section">
-      <div style={{ marginBottom: 16 }}>
+    <div className="warga-dashboard-wrap">
+      {/* Floating Toast Notification */}
+      {feedback.message && (
+        <div
+          className={`warga-toast ${feedback.type === 'error' ? 'error' : 'success'}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span>{feedback.message}</span>
+          <button
+            type="button"
+            className="warga-toast-close"
+            onClick={() => setFeedback({ type: '', message: '' })}
+            aria-label="Tutup notifikasi"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      <div>
         <Link to="/pupr/laporan" className="warga-action-link">
           ← Kembali ke Laporan Masuk
         </Link>
       </div>
 
-      <div className="warga-page-header">
+      <header className="warga-hero-header">
         <div>
           <h1 className="warga-page-title">{report.title || 'Laporan Tanpa Judul'}</h1>
           <p className="warga-page-subtitle">
-            {report.location || 'Lokasi tidak ditetapkan'} • Dilaporkan oleh {report.reporter_name || 'Warga'}
+            {report.location || 'Lokasi tidak ditetapkan'} · Dilaporkan oleh {report.reporter_name || 'Warga'}
           </p>
         </div>
         <span className={`warga-badge status-${(report.status || '').toLowerCase()}`}>
           {STATUS_LABELS[report.status] || report.status || 'Menunggu Verifikasi'}
         </span>
-      </div>
+      </header>
 
-      {feedback.message && (
-        <div
-          className={feedback.type === 'error' ? 'warga-alert-error' : 'warga-profile-card'}
-          style={
-            feedback.type === 'success'
-              ? {
-                  background: 'rgba(72,199,142,.16)',
-                  borderColor: 'rgba(72,199,142,.38)',
-                  color: '#6ee7b7',
-                  padding: '0.9rem 1.1rem',
-                  fontWeight: 600,
-                }
-              : undefined
-          }
-        >
-          {feedback.message}
-        </div>
-      )}
-
-      {/* Detail Laporan Warga */}
-      <div className="warga-profile-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
-          <span className="warga-report-card-type">{report.infrastructure_type || 'Infrastruktur'}</span>
+      {/* Detail Laporan */}
+      <section className="warga-panel-box">
+        <div className="warga-section-header">
+          <h2>Detail Aduan Warga</h2>
           <span className="warga-meta">
-            Dilaporkan: {report.created_at ? new Date(report.created_at).toLocaleString('id-ID') : 'Tidak diketahui'}
+            {report.created_at ? new Date(report.created_at).toLocaleString('id-ID') : 'Tidak diketahui'}
           </span>
         </div>
+        <p style={{ marginBottom: 8, color: 'var(--soft-blue)', fontSize: '0.86rem', fontWeight: 600 }}>
+          {report.infrastructure_type || 'Infrastruktur'}
+        </p>
         <p>{report.description || 'Tidak ada deskripsi'}</p>
-      </div>
+      </section>
 
-      {/* Media Bukti dari report_media */}
+      {/* Media Bukti */}
       {report.media && report.media.length > 0 && (
-        <div className="warga-profile-card">
-          <h2>Foto / Video Bukti Kerusakan</h2>
-          <div className="warga-grid" style={{ marginTop: 12 }}>
+        <section className="warga-panel-box">
+          <div className="warga-section-header">
+            <h2>Foto / Video Bukti Kerusakan</h2>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
             {report.media.map((m) => (
-              <div key={m.media_id} className="warga-card" style={{ padding: 10 }}>
+              <div key={m.media_id} className="report-feed-item" style={{ padding: 10, cursor: 'default' }}>
                 {m.media_type === 'video' ? (
                   <video
                     controls
                     src={m.media_url}
-                    style={{ width: '100%', maxHeight: '320px', borderRadius: '10px', background: '#000' }}
+                    style={{ width: '100%', maxHeight: '300px', borderRadius: '8px', background: '#000' }}
                   />
                 ) : (
                   <img
                     src={m.media_url}
                     alt={m.caption || 'Bukti kerusakan'}
-                    style={{ width: '100%', maxHeight: '320px', objectFit: 'cover', borderRadius: '10px' }}
+                    style={{ width: '100%', maxHeight: '300px', objectFit: 'cover', borderRadius: '8px' }}
                   />
                 )}
-                {m.caption && <p className="warga-meta">{m.caption}</p>}
+                {m.caption && <p className="warga-meta" style={{ marginTop: 6 }}>{m.caption}</p>}
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Panel Tindak Lanjut PUPR */}
-      <div className="warga-form-card" style={{ maxWidth: '100%', marginBottom: 24 }}>
-        <h2 style={{ fontSize: '1.2rem', marginBottom: 16 }}>Tindak Lanjut Petugas PUPR</h2>
-        <form onSubmit={handleActionSubmit}>
+      {/* Panel Tindak Lanjut */}
+      <section className="warga-panel-box">
+        <div className="warga-section-header">
+          <h2>Tindak Lanjut Petugas PUPR</h2>
+        </div>
+
+        <form onSubmit={handleActionSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="warga-field">
             <label htmlFor="rep-status">Status Penanganan</label>
             <select
@@ -226,7 +240,7 @@ export default function PuprReportDetail() {
           </div>
 
           <div className="warga-field">
-            <label htmlFor="rep-notes">Catatan Riwayat Perubahan Status (Opsional)</label>
+            <label htmlFor="rep-notes">Catatan Perubahan Status (Opsional)</label>
             <input
               id="rep-notes"
               type="text"
@@ -238,7 +252,7 @@ export default function PuprReportDetail() {
           </div>
 
           <div className="warga-field">
-            <label htmlFor="rep-reply">Kirim Pesan Tanggapan ke Warga (Opsional)</label>
+            <label htmlFor="rep-reply">Pesan Tanggapan ke Warga (Opsional)</label>
             <textarea
               id="rep-reply"
               className="warga-textarea"
@@ -248,40 +262,32 @@ export default function PuprReportDetail() {
             />
           </div>
 
-          <button
-            type="submit"
-            className="warga-btn-primary"
-            disabled={submitting}
-          >
-            {submitting ? 'Menyimpan...' : 'Perbarui Status & Kirim Tanggapan'}
-          </button>
+          <div>
+            <button type="submit" className="warga-btn-primary" disabled={submitting}>
+              {submitting ? 'Menyimpan...' : 'Perbarui Status & Kirim Tanggapan'}
+            </button>
+          </div>
         </form>
-      </div>
+      </section>
 
-      {/* Riwayat Perubahan Status */}
+      {/* Riwayat Status */}
       {report.status_history && report.status_history.length > 0 && (
-        <section className="warga-profile-card">
-          <h2>Riwayat Perubahan Status</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
+        <section className="warga-panel-box">
+          <div className="warga-section-header">
+            <h2>Riwayat Perubahan Status</h2>
+          </div>
+          <div className="report-feed">
             {report.status_history.map((h) => (
-              <div
-                key={h.history_id}
-                style={{
-                  background: 'rgba(255,255,255,.05)',
-                  borderRadius: '10px',
-                  padding: '12px 14px',
-                  border: '1px solid rgba(255,255,255,.08)',
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                  <span style={{ fontWeight: 700, fontSize: '.9rem', color: 'var(--yellow)' }}>
+              <div key={h.history_id} className="report-feed-item" style={{ cursor: 'default' }}>
+                <div className="report-feed-top">
+                  <strong style={{ color: 'var(--yellow)', fontSize: '0.9rem' }}>
                     {STATUS_LABELS[h.old_status] || h.old_status} → {STATUS_LABELS[h.new_status] || h.new_status}
-                  </span>
+                  </strong>
                   <span className="warga-meta">
-                    {h.changed_by_name} • {h.changed_at ? new Date(h.changed_at).toLocaleString('id-ID') : ''}
+                    {h.changed_by_name} · {h.changed_at ? new Date(h.changed_at).toLocaleString('id-ID') : ''}
                   </span>
                 </div>
-                {h.notes && <p style={{ fontSize: '.88rem', marginTop: 4 }}>{h.notes}</p>}
+                {h.notes && <p style={{ fontSize: '0.86rem', marginTop: 4 }}>{h.notes}</p>}
               </div>
             ))}
           </div>
@@ -289,32 +295,35 @@ export default function PuprReportDetail() {
       )}
 
       {/* Riwayat Komunikasi */}
-      <section className="warga-profile-card" style={{ marginBottom: 0 }}>
-        <h2>Riwayat Tanggapan &amp; Komunikasi</h2>
+      <section className="warga-panel-box">
+        <div className="warga-section-header">
+          <h2>Riwayat Tanggapan &amp; Komunikasi</h2>
+        </div>
         {messages.length === 0 ? (
-          <p className="warga-meta">Belum ada riwayat tanggapan pada laporan ini.</p>
+          <div className="warga-empty-box">
+            Belum ada riwayat tanggapan pada laporan ini.
+          </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 14 }}>
+          <div className="report-feed">
             {messages.map((msg) => (
               <div
                 key={msg.message_id}
+                className="report-feed-item"
                 style={{
-                  background: msg.sender_role === 'pupr' ? 'rgba(255,200,50,.08)' : 'rgba(255,255,255,.06)',
-                  borderRadius: '12px',
-                  padding: '14px 16px',
-                  borderLeft: `4px solid ${msg.sender_role === 'pupr' ? '#ffc832' : '#e6527b'}`,
+                  cursor: 'default',
+                  background: msg.sender_role === 'pupr' ? 'rgba(255,200,50,.08)' : 'rgba(255,255,255,.04)',
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <span style={{ fontWeight: 700, color: 'var(--off-white)', fontSize: '.9rem' }}>
+                <div className="report-feed-top">
+                  <strong style={{ color: 'var(--off-white)', fontSize: '0.9rem' }}>
                     {msg.sender_name || (msg.sender_role === 'pupr' ? 'Petugas PUPR' : 'Warga')}{' '}
                     ({msg.sender_role === 'pupr' ? 'PUPR' : 'Warga'})
-                  </span>
+                  </strong>
                   <span className="warga-meta">
                     {msg.sent_at ? new Date(msg.sent_at).toLocaleString('id-ID') : 'Baru'}
                   </span>
                 </div>
-                <p style={{ fontSize: '.9rem' }}>{msg.message || 'Tidak ada pesan'}</p>
+                <p style={{ fontSize: '0.88rem', marginTop: 4 }}>{msg.message || 'Tidak ada pesan'}</p>
               </div>
             ))}
           </div>

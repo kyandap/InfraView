@@ -20,7 +20,13 @@ export default function PuprLayout() {
             ☰
           </button>
           <Link to="/dashboard/pupr" className="warga-mobile-brand">
-            <span className="sidebar-brand-mark">IV</span>
+            <span className="sidebar-brand-mark" style={{ width: 28, height: 28 }}>
+              <img
+                src="/images/logo.png"
+                alt="Logo InfraView"
+                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+              />
+            </span>
             <span>InfraView PUPR</span>
           </Link>
         </header>

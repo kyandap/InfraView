@@ -1,4 +1,4 @@
-/* Register Page — matches InfraView visual design */
+/* Register Page — Auto-fit 100dvh + Tight Parallax City + Walking Mascot */
 :root {
   --deep-indigo: #262363;
   --soft-pink: #e692b7;
@@ -10,17 +10,18 @@
 }
 
 .register-page {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   position: relative;
-  overflow-x: hidden;
+  overflow: hidden;
   background: var(--midnight-navy);
 }
 
 .register-wrapper {
   display: flex;
-  min-height: 100vh;
+  height: 100%;
   width: 100%;
 }
 
@@ -33,84 +34,247 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 3rem;
+  padding: 2.5rem 2.75rem;
 }
 
 .register-illust-copy {
   position: relative;
   z-index: 3;
   max-width: 450px;
-  margin-top: 1.5rem;
+  margin-top: 1rem;
 }
 
 .register-illust-copy h1 {
   font-family: 'Sora', sans-serif;
-  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+  font-size: clamp(1.55rem, 2.3vw, 2.15rem);
   font-weight: 800;
   line-height: 1.2;
   color: var(--off-white);
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.75rem;
 }
 
 .register-illust-copy p {
   color: #c8d2fa;
-  font-size: 0.96rem;
-  line-height: 1.65;
+  font-size: 0.92rem;
+  line-height: 1.6;
 }
 
+/* Animasi awan bergerak */
+.clouds .cloud {
+  animation: cloudDrift 28s linear infinite;
+}
+
+.clouds .cloud.c-right {
+  animation-duration: 36s;
+}
+
+@keyframes cloudDrift {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-180px);
+  }
+}
+
+/* Gedung kota rapat, penuh 100% lebar, & bergerak terus tanpa putus */
 .register-city-scape {
   position: absolute;
-  bottom: 52px;
+  bottom: 58px;
   left: 0;
   right: 0;
   height: 220px;
   pointer-events: none;
   z-index: 1;
+  overflow: hidden;
 }
 
+.city-scroll-track {
+  display: flex !important;
+  flex-direction: row !important;
+  width: 200% !important;
+  height: 100% !important;
+  animation: cityParallax 22s linear infinite;
+}
+
+.city-scroll-track .city-buildings {
+  width: 50% !important;
+  min-width: 50% !important;
+  height: 100% !important;
+  flex: 0 0 50% !important;
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 0 4px !important;
+  box-sizing: border-box !important;
+  transform: none !important;
+}
+
+/* Override penuh agar tidak bentrok dengan CSS global */
+.city-scroll-track .building {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: 0 !important;
+  top: auto !important;
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border-radius: 6px 6px 0 0 !important;
+  background: linear-gradient(180deg, #1b285c 0%, #10183d 100%) !important;
+  border: 1px solid rgba(109, 182, 232, 0.14) !important;
+  border-bottom: none !important;
+}
+
+/* Variasi tinggi masing-masing gedung */
+.city-scroll-track .building.b1 { height: 95px !important; }
+.city-scroll-track .building.b2 { height: 155px !important; }
+.city-scroll-track .building.b3 { height: 118px !important; }
+.city-scroll-track .building.b4 { height: 185px !important; }
+.city-scroll-track .building.b5 { height: 135px !important; }
+
+@keyframes cityParallax {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Trotoar, jalan bergerak, & maskot proporsional berjalan */
 .register-sidewalk {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 64px;
+  height: 70px;
   z-index: 2;
 }
 
-/* Form area (right on desktop) */
+.register-sidewalk .mascot-container {
+  position: absolute !important;
+  left: 12% !important;
+  bottom: 24px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.register-sidewalk .mascot-container img {
+  width: 145px !important;
+  max-width: 145px !important;
+  height: auto !important;
+  object-fit: contain;
+  transform-origin: bottom center;
+  animation: humanWalk 0.65s ease-in-out infinite;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+}
+
+.register-sidewalk .mascot-shadow {
+  width: 82px !important;
+  height: 11px !important;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.48);
+  animation: shadowWalk 0.65s ease-in-out infinite;
+}
+
+@keyframes humanWalk {
+  0% {
+    transform: translateY(0) rotate(-3deg) scaleY(0.98);
+  }
+  25% {
+    transform: translateY(-12px) rotate(0deg) scaleY(1.02);
+  }
+  50% {
+    transform: translateY(0) rotate(3deg) scaleY(0.98);
+  }
+  75% {
+    transform: translateY(-12px) rotate(0deg) scaleY(1.02);
+  }
+  100% {
+    transform: translateY(0) rotate(-3deg) scaleY(0.98);
+  }
+}
+
+@keyframes shadowWalk {
+  0%, 50%, 100% {
+    transform: scale(1);
+    opacity: 0.52;
+  }
+  25%, 75% {
+    transform: scale(0.76);
+    opacity: 0.3;
+  }
+}
+
+/* Garis jalan bergerak */
+.register-sidewalk .road-lines {
+  animation: roadScroll 1.8s linear infinite;
+}
+
+@keyframes roadScroll {
+  0% {
+    background-position-x: 0;
+  }
+  100% {
+    background-position-x: -120px;
+  }
+}
+
+/* Form area (right on desktop) — auto fit tanpa scroll */
 .register-form-area {
   flex: 1.05;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2.25rem 1.75rem;
+  padding: 1rem 1.75rem;
   background: var(--midnight-navy);
+  overflow: hidden;
 }
 
 .register-card {
   width: 100%;
-  max-width: 440px;
+  max-width: 500px;
+  max-height: calc(100dvh - 2rem);
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 24px;
-  padding: 2rem 2rem;
+  border-radius: 22px;
+  padding: 1.4rem 1.75rem;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-back-link {
+  display: inline-block;
+  font-size: 0.8rem;
+  margin-bottom: 0.55rem;
 }
 
 .register-brand {
   text-align: center;
-  margin-bottom: 1.65rem;
+  margin-bottom: 1rem;
 }
 
 .register-logo-mark {
-  width: 52px;
-  height: 52px;
-  margin: 0 auto 0.85rem;
-  border-radius: 16px;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 0.55rem;
+  border-radius: 13px;
   background: linear-gradient(135deg, var(--yellow), var(--rose-pink));
   color: var(--midnight-navy);
   font-family: 'Sora', sans-serif;
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -120,14 +284,14 @@
 
 .register-brand h2 {
   font-family: 'Sora', sans-serif;
-  font-size: 1.6rem;
+  font-size: 1.4rem;
   font-weight: 800;
   color: var(--off-white);
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.15rem;
 }
 
 .register-subtitle {
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   color: #aeb9ec;
 }
 
@@ -135,13 +299,29 @@
   width: 100%;
 }
 
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
 .register-form .form-group {
-  margin-bottom: 1.05rem;
+  margin-bottom: 0.78rem;
+}
+
+.register-form .form-label {
+  font-size: 0.76rem;
+  margin-bottom: 0.28rem;
+}
+
+.register-form .form-input {
+  padding: 0.6rem 0.8rem;
+  font-size: 0.86rem;
 }
 
 .optional-tag {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 500;
   text-transform: none;
   letter-spacing: 0;
@@ -150,9 +330,9 @@
 
 .register-btn {
   width: 100%;
-  padding: 0.9rem 1rem;
+  padding: 0.75rem 1rem;
   font-family: 'Sora', sans-serif;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -161,7 +341,7 @@
   border: none;
   border-radius: 999px;
   cursor: pointer;
-  margin-top: 0.65rem;
+  margin-top: 0.35rem;
   transition: transform 0.2s, box-shadow 0.2s;
   display: inline-flex;
   align-items: center;
@@ -179,9 +359,9 @@
 }
 
 .register-links {
-  margin-top: 1.35rem;
+  margin-top: 0.9rem;
   text-align: center;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
 }
 
 .register-link-text {
@@ -203,10 +383,10 @@
 .register-error {
   background: rgba(230, 82, 123, 0.16);
   border: 1px solid rgba(230, 82, 123, 0.38);
-  border-radius: 12px;
-  padding: 0.8rem 1rem;
-  margin-bottom: 1.15rem;
-  font-size: 0.85rem;
+  border-radius: 10px;
+  padding: 0.55rem 0.85rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.82rem;
   color: #ff85a6;
   text-align: center;
   font-weight: 600;
@@ -214,12 +394,12 @@
 
 .register-success {
   text-align: center;
-  padding: 2rem 1rem;
+  padding: 1.5rem 1rem;
 }
 
 .success-circle {
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: rgba(72, 199, 142, 0.18);
   border: 1px solid rgba(72, 199, 142, 0.4);
@@ -227,31 +407,39 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 1.25rem;
+  margin: 0 auto 1rem;
 }
 
 .register-success h2 {
   font-family: 'Sora', sans-serif;
-  font-size: 1.55rem;
+  font-size: 1.4rem;
   font-weight: 800;
   color: var(--off-white);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.35rem;
 }
 
 .register-success p {
   color: #c2cbf2;
-  font-size: 0.95rem;
-  margin-bottom: 1.5rem;
+  font-size: 0.9rem;
+  margin-bottom: 1.25rem;
 }
 
+/* Responsif untuk layar HP / tablet */
 @media (max-width: 900px) {
+  .register-page {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+
   .register-wrapper {
     flex-direction: column;
+    height: auto;
   }
 
   .register-illustration {
-    min-height: 210px;
-    padding: 1.75rem 1.5rem 4.5rem;
+    min-height: 220px;
+    padding: 1.5rem 1.5rem 4.5rem;
   }
 
   .register-illust-copy {
@@ -262,11 +450,32 @@
     display: none;
   }
 
+  .register-sidewalk .mascot-container img {
+    width: 110px !important;
+    max-width: 110px !important;
+  }
+
   .register-form-area {
-    padding: 1.75rem 1rem 2.5rem;
+    padding: 1.5rem 1rem 2rem;
+    overflow: visible;
   }
 
   .register-card {
-    padding: 1.75rem 1.35rem;
+    max-height: none;
+    padding: 1.4rem 1.25rem;
   }
+
+  .form-row-2 {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.register-logo-img {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 0.55rem;
+  border-radius: 50%;
+  object-fit: contain;
+  display: block;
 }

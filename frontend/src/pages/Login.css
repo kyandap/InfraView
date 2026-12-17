@@ -1,4 +1,4 @@
-/* Login Page — matches InfraView visual design */
+/* Login Page — Auto-fit 100dvh + Tight Parallax City + Big Mascot (Original Bob Animation) */
 :root {
   --deep-indigo: #262363;
   --soft-pink: #e692b7;
@@ -10,17 +10,18 @@
 }
 
 .login-page {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   position: relative;
-  overflow-x: hidden;
+  overflow: hidden;
   background: var(--midnight-navy);
 }
 
 .login-wrapper {
   display: flex;
-  min-height: 100vh;
+  height: 100%;
   width: 100%;
 }
 
@@ -33,14 +34,14 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 3rem;
+  padding: 2.5rem 2.75rem;
 }
 
 .login-illust-copy {
   position: relative;
   z-index: 3;
   max-width: 460px;
-  margin-top: 1.5rem;
+  margin-top: 1rem;
 }
 
 .illust-badge {
@@ -60,17 +61,17 @@
 
 .login-illust-copy h1 {
   font-family: 'Sora', sans-serif;
-  font-size: clamp(1.7rem, 2.6vw, 2.35rem);
+  font-size: clamp(1.7rem, 2.5vw, 2.25rem);
   font-weight: 800;
   line-height: 1.2;
   color: var(--off-white);
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.85rem;
 }
 
 .login-illust-copy p {
   color: #c8d2fa;
-  font-size: 0.98rem;
-  line-height: 1.65;
+  font-size: 0.95rem;
+  line-height: 1.6;
 }
 
 .clouds {
@@ -91,6 +92,11 @@
   background: rgba(255, 255, 255, 0.12);
   border-radius: 999px;
   position: relative;
+  animation: cloudDrift 28s linear infinite;
+}
+
+.cloud.c-right {
+  animation-duration: 36s;
 }
 
 .cloud::after {
@@ -104,6 +110,12 @@
   left: 16px;
 }
 
+@keyframes cloudDrift {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-180px); }
+}
+
+/* Gedung kota rapat, penuh 100% lebar, & bergerak terus tanpa putus */
 .login-city-scape {
   position: absolute;
   bottom: 52px;
@@ -112,32 +124,60 @@
   height: 220px;
   pointer-events: none;
   z-index: 1;
+  overflow: hidden;
 }
 
-.city-buildings {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 200px;
-  display: flex;
-  justify-content: space-around;
-  align-items: flex-end;
-  padding: 0 2rem;
+.city-scroll-track {
+  display: flex !important;
+  flex-direction: row !important;
+  width: 200% !important;
+  height: 100% !important;
+  animation: cityParallax 22s linear infinite;
 }
 
-.building {
-  background: linear-gradient(180deg, #1b2f6e, #0d1a40);
-  border-radius: 8px 8px 0 0;
-  position: relative;
-  border-top: 2px solid rgba(127, 196, 240, 0.2);
+.city-scroll-track .city-buildings {
+  width: 50% !important;
+  min-width: 50% !important;
+  height: 100% !important;
+  flex: 0 0 50% !important;
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 0 4px !important;
+  box-sizing: border-box !important;
+  transform: none !important;
 }
 
-.b1 { width: 54px; height: 140px; }
-.b2 { width: 46px; height: 110px; }
-.b3 { width: 64px; height: 175px; }
-.b4 { width: 50px; height: 130px; }
-.b5 { width: 58px; height: 150px; }
+.city-scroll-track .building {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: 0 !important;
+  top: auto !important;
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border-radius: 6px 6px 0 0 !important;
+  background: linear-gradient(180deg, #1b285c 0%, #10183d 100%) !important;
+  border: 1px solid rgba(109, 182, 232, 0.14) !important;
+  border-bottom: none !important;
+}
+
+.city-scroll-track .building.b1 { height: 95px !important; }
+.city-scroll-track .building.b2 { height: 155px !important; }
+.city-scroll-track .building.b3 { height: 118px !important; }
+.city-scroll-track .building.b4 { height: 185px !important; }
+.city-scroll-track .building.b5 { height: 135px !important; }
+
+@keyframes cityParallax {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
 
 .construction-crane {
   position: absolute;
@@ -182,29 +222,33 @@
   z-index: 2;
 }
 
-.mascot-container {
-  position: absolute;
-  bottom: 44px;
-  left: 16%;
-  width: 68px;
+/* Maskot diperbesar TANPA mengubah animasi mascotBob aslinya */
+.login-sidewalk .mascot-container {
+  position: absolute !important;
+  bottom: 34px !important;
+  left: 12% !important;
   display: flex;
   flex-direction: column;
   align-items: center;
+  z-index: 4;
+  pointer-events: none;
 }
 
-.mascot-container img {
-  width: 64px;
-  height: auto;
+.login-sidewalk .mascot-container img {
+  width: 145px !important;
+  max-width: 145px !important;
+  height: auto !important;
   object-fit: contain;
   animation: mascotBob 1.4s ease-in-out infinite;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
 }
 
-.mascot-shadow {
-  width: 44px;
-  height: 8px;
-  background: rgba(0, 0, 0, 0.35);
+.login-sidewalk .mascot-shadow {
+  width: 82px !important;
+  height: 11px !important;
+  background: rgba(0, 0, 0, 0.45);
   border-radius: 50%;
-  margin-top: -4px;
+  margin-top: -10px;
 }
 
 @keyframes mascotBob {
@@ -245,17 +289,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 2.5rem 2rem;
+  padding: 1.5rem 2rem;
   background: var(--midnight-navy);
+  overflow: hidden;
 }
 
 .login-card {
   width: 100%;
   max-width: 420px;
+  max-height: calc(100dvh - 2rem);
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: 24px;
-  padding: 2.25rem 2rem;
+  padding: 2rem 2rem;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
 }
 
@@ -266,7 +312,7 @@
   font-size: 0.84rem;
   font-weight: 600;
   color: #aeb9ec;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
   transition: color 0.2s;
 }
 
@@ -276,18 +322,18 @@
 
 .login-brand {
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.75rem;
 }
 
 .login-logo-mark {
-  width: 54px;
-  height: 54px;
-  margin: 0 auto 0.9rem;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 0.8rem;
   border-radius: 16px;
   background: linear-gradient(135deg, var(--yellow), var(--rose-pink));
   color: var(--midnight-navy);
   font-family: 'Sora', sans-serif;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -297,14 +343,14 @@
 
 .login-brand h2 {
   font-family: 'Sora', sans-serif;
-  font-size: 1.65rem;
+  font-size: 1.6rem;
   font-weight: 800;
   color: var(--off-white);
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.3rem;
 }
 
 .login-subtitle {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: #aeb9ec;
 }
 
@@ -313,7 +359,7 @@
 }
 
 .form-group {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.15rem;
 }
 
 .form-label {
@@ -326,7 +372,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--soft-pink);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
 }
 
 .form-icon {
@@ -344,9 +390,9 @@
 
 .form-input {
   width: 100%;
-  padding: 0.88rem 1.1rem;
+  padding: 0.84rem 1.05rem;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   color: var(--off-white);
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -395,7 +441,7 @@
 
 .login-btn {
   width: 100%;
-  padding: 0.92rem 1rem;
+  padding: 0.9rem 1rem;
   font-family: 'Sora', sans-serif;
   font-size: 0.95rem;
   font-weight: 800;
@@ -406,7 +452,7 @@
   border: none;
   border-radius: 999px;
   cursor: pointer;
-  margin-top: 0.75rem;
+  margin-top: 0.65rem;
   transition: transform 0.2s, box-shadow 0.2s;
   display: inline-flex;
   align-items: center;
@@ -424,7 +470,7 @@
 }
 
 .login-links {
-  margin-top: 1.5rem;
+  margin-top: 1.35rem;
   text-align: center;
   font-size: 0.88rem;
 }
@@ -449,8 +495,8 @@
   background: rgba(230, 82, 123, 0.16);
   border: 1px solid rgba(230, 82, 123, 0.38);
   border-radius: 12px;
-  padding: 0.8rem 1rem;
-  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.15rem;
   font-size: 0.86rem;
   color: #ff85a6;
   text-align: center;
@@ -459,8 +505,15 @@
 
 /* Responsive */
 @media (max-width: 900px) {
+  .login-page {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+
   .login-wrapper {
     flex-direction: column;
+    height: auto;
   }
 
   .login-illustration {
@@ -478,11 +531,27 @@
     display: none;
   }
 
+  .login-sidewalk .mascot-container img {
+    width: 105px !important;
+    max-width: 105px !important;
+  }
+
   .login-form-area {
     padding: 1.75rem 1rem 2.5rem;
+    overflow: visible;
   }
 
   .login-card {
+    max-height: none;
     padding: 1.75rem 1.35rem;
   }
+}
+
+.login-logo-img {
+  width: 82px;
+  height: 82px;
+  margin: 0 auto 0.85rem;
+  border-radius: 50%;
+  object-fit: contain;
+  display: block;
 }

@@ -23,7 +23,11 @@ export default function Navbar() {
     <header className={`nav ${scrolled ? 'nav-solid' : ''}`}>
       <div className="wrap nav-inner">
         <a href="#home" className="brand">
-          <span className="brand-mark">IV</span>
+          <img
+            src="/images/logo.png"
+            alt="InfraView Logo"
+            className="brand-mark-img"
+          />
           <span>Infra<b>View</b></span>
         </a>
         <nav className={`nav-links ${open ? 'open' : ''}`}>

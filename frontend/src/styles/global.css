@@ -1,593 +1,1192 @@
-/* ---------- Global Styles ---------- */
-:root{
-  --deep-indigo:#262363;
-  --soft-pink:#e692b7;
-  --midnight-navy:#00183c;
-  --rose-pink:#e6527b;
-  --off-white:#f8f9fa;
-  --yellow:#ffc832;
-  --soft-blue:#7fc4f0;
-  --ink:#0d1442;
-  --text-muted:#c2cbf2;
-  --text-dim:#94a1d6;
-  --card-bg:rgba(255,255,255,.07);
-  --card-bg-hover:rgba(255,255,255,.12);
-  --card-border:rgba(255,255,255,.13);
+/* ---------- Global Variables ---------- */
+:root {
+  --deep-indigo: #262363;
+  --soft-pink: #e692b7;
+  --midnight-navy: #00183c;
+  --navy-surface: #0a1b42;
+  --navy-elevated: #102454;
+  --rose-pink: #e6527b;
+  --off-white: #f8f9fa;
+  --yellow: #ffc832;
+  --soft-blue: #7fc4f0;
+  --mint: #6ee7b7;
+  --text-muted: #c2cbf2;
+  --text-dim: #94a1d6;
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --panel-outline: rgba(255, 200, 50, 0.42);
 }
 
-/* ---------- Global Reset ---------- */
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:linear-gradient(180deg,#00183c,#12215c 40%,#262363 75%,#3a2163);color:var(--off-white);overflow-x:hidden}
-h1,h2,h3,h4{font-family:'Sora',sans-serif;line-height:1.2;margin:0}
-p{line-height:1.65;margin:0;color:#d8defe}
-a{color:inherit;text-decoration:none}
-img{max-width:100%;display:block}
-button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
-
-/* ---------- Warga Sidebar Layout ---------- */
-.warga-layout{display:flex;min-height:100vh}
-.warga-sidebar{
-  position:fixed;
-  top:0;
-  left:0;
-  width:260px;
-  height:100vh;
-  z-index:1050;
-  background:linear-gradient(180deg,#00183c 0%,#0f1e54 100%);
-  border-right:1px solid var(--card-border);
-  overflow-y:auto;
-  transition:transform .28s ease;
-  display:flex;
-  flex-direction:column;
+/* ---------- Reset ---------- */
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background: #041230;
+  color: var(--off-white);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 {
+  font-family: 'Sora', sans-serif;
+  line-height: 1.2;
+  margin: 0;
+}
+p {
+  line-height: 1.55;
+  margin: 0;
+  color: #d8defe;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+button {
+  font-family: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: inherit;
 }
 
-.warga-sidebar .sidebar-brand{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:0.7rem;
-  padding:1.25rem 1.4rem;
-  background:rgba(255,255,255,.04);
-  border-bottom:1px solid var(--card-border);
+/* ---------- Layout ---------- */
+.warga-layout {
+  display: flex;
+  min-height: 100vh;
 }
 
-.warga-sidebar .sidebar-brand-link{
-  display:flex;
-  align-items:center;
-  gap:0.75rem;
+.warga-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 244px;
+  height: 100vh;
+  z-index: 1050;
+  background: linear-gradient(180deg, #001533 0%, #09183e 100%);
+  border-right: 1px solid var(--border);
+  box-shadow: 6px 0 24px rgba(0, 8, 24, 0.45);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.24s ease;
 }
 
-.warga-sidebar .sidebar-brand-mark,
-.warga-mobile-brand .sidebar-brand-mark{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:38px;
-  height:38px;
-  border-radius:11px;
-  background:linear-gradient(135deg,var(--yellow),var(--rose-pink));
-  color:var(--midnight-navy);
-  font-family:'Sora',sans-serif;
-  font-weight:800;
-  font-size:0.88rem;
-  flex-shrink:0;
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
 }
 
-.warga-sidebar .sidebar-brand span{
-  font-family:'Sora',sans-serif;
-  font-size:1.15rem;
-  font-weight:700;
-  color:#fff;
+.sidebar-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.warga-sidebar .sidebar-brand span b{
-  color:var(--yellow);
+.sidebar-brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
-.sidebar-close-btn{
-  display:none;
-  width:32px;
-  height:32px;
-  border-radius:8px;
-  align-items:center;
-  justify-content:center;
-  color:#c2cbf2;
-  background:rgba(255,255,255,.08);
-  font-size:1rem;
+.sidebar-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.sidebar-brand-text span {
+  font-family: 'Sora', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+}
+.sidebar-brand-text span b {
+  color: var(--yellow);
+}
+.sidebar-brand-text small {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  margin-top: 2px;
 }
 
-.sidebar-backdrop{
-  display:none;
+.sidebar-close-btn {
+  display: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
 }
 
-.warga-sidebar .sidebar-nav{
-  list-style:none;
-  padding:1rem 0;
-  margin:0;
-  flex:1;
+.sidebar-backdrop {
+  display: none;
 }
 
-.warga-sidebar .sidebar-item{
-  padding:0 1rem;
+.sidebar-section-label {
+  padding: 14px 18px 6px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
 }
 
-.warga-sidebar .sidebar-link{
-  display:flex;
-  align-items:center;
-  gap:0.7rem;
-  padding:0.85rem 1.1rem;
-  border-radius:12px;
-  color:#b6c2f0;
-  font-weight:600;
-  font-size:0.93rem;
-  font-family:'Plus Jakarta Sans',sans-serif;
-  text-decoration:none;
-  transition:all .2s;
-  border:1px solid transparent;
-  margin-bottom:6px;
+.sidebar-nav {
+  list-style: none;
+  margin: 0;
+  padding: 0 10px;
+  flex: 1;
+  overflow-y: auto;
 }
 
-.warga-sidebar .sidebar-link:hover{
-  background:rgba(255,255,255,.08);
-  color:#fff;
-  border-color:rgba(255,255,255,.15);
+.sidebar-item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+.sidebar-item:last-child {
+  border-bottom: none;
 }
 
-.warga-sidebar .sidebar-item.active .sidebar-link{
-  background:rgba(255,200,50,.14);
-  color:#fff;
-  border-color:rgba(255,200,50,.55);
-  box-shadow:0 4px 14px rgba(255,200,50,.12);
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.89rem;
+  font-weight: 600;
+  color: #b6c2f0;
+  border: 1px solid transparent;
+  transition: all 0.18s ease;
 }
 
-.warga-sidebar .sidebar-footer{
-  padding:1.25rem 1.4rem;
-  border-top:1px solid var(--card-border);
+.sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
 }
 
-.warga-sidebar .sidebar-logout{
-  width:100%;
-  padding:0.85rem 1.2rem;
-  background:var(--yellow);
-  color:var(--midnight-navy);
-  border:none;
-  border-radius:999px;
-  font-family:'Sora',sans-serif;
-  font-size:.88rem;
-  font-weight:800;
-  letter-spacing:.06em;
-  text-transform:uppercase;
-  transition:transform .2s,box-shadow .2s;
-  cursor:pointer;
+.sidebar-item.active .sidebar-link {
+  background: rgba(255, 200, 50, 0.16);
+  color: #fff;
+  border: 1px solid rgba(255, 200, 50, 0.55);
+  border-left: 4px solid var(--yellow);
+  box-shadow: 0 4px 14px rgba(255, 200, 50, 0.14);
 }
 
-.warga-sidebar .sidebar-logout:hover{
-  transform:translateY(-2px);
-  box-shadow:0 10px 24px rgba(255,200,50,.35);
+.sidebar-icon {
+  width: 17px;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sidebar-icon svg {
+  width: 17px;
+  height: 17px;
 }
 
-/* ---------- Warga Main Content ---------- */
-.warga-main{
-  flex:1;
-  margin-left:260px;
-  min-height:100vh;
-  background:linear-gradient(180deg,#00183c 0%,#12215c 45%,#262363 85%,#321e5b 100%);
-  padding:2.25rem 2rem;
-  overflow-x:hidden;
+.sidebar-footer {
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
 }
 
-.warga-wrap{
-  max-width:1120px;
-  margin:0 auto;
-  width:100%;
+.sidebar-logout {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--yellow);
+  color: var(--midnight-navy);
+  border-radius: 999px;
+  font-family: 'Sora', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.sidebar-logout:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(255, 200, 50, 0.3);
 }
 
-.warga-mobile-bar{
-  display:none;
+/* ---------- Main Content ---------- */
+.warga-main {
+  flex: 1;
+  margin-left: 244px;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #00183c 0%, #0d1d4f 50%, #1d1e57 100%);
+  padding: 36px 28px 36px;
+  overflow-x: hidden;
 }
 
-/* ---------- Page Header & Typography ---------- */
-.warga-page-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-end;
-  gap:16px;
-  flex-wrap:wrap;
-  margin-bottom:28px;
+.warga-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  width: 100%;
 }
 
-.warga-page-title{
-  font-size:1.75rem;
-  font-weight:800;
-  color:var(--off-white);
-  margin-bottom:6px;
+.warga-mobile-bar {
+  display: none;
 }
 
-.warga-page-subtitle{
-  font-size:.92rem;
-  color:var(--text-muted);
+.warga-dashboard-wrap,
+.warga-col-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.warga-loading{
-  min-height:60vh;
-  display:grid;
-  place-items:center;
-  color:var(--text-muted);
-  font-size:.95rem;
+/* ---------- Headers ---------- */
+.warga-hero-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin: 0 0 14px;
+  border-bottom: 1px solid var(--border);
 }
 
-/* ---------- Buttons & Pills ---------- */
-.warga-btn-primary{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  padding:.78rem 1.4rem;
-  background:var(--yellow);
-  color:var(--midnight-navy);
-  border-radius:999px;
-  font-family:'Sora',sans-serif;
-  font-size:.85rem;
-  font-weight:800;
-  letter-spacing:.04em;
-  text-transform:uppercase;
-  transition:transform .2s,box-shadow .2s;
+.warga-eyebrow {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--yellow);
+  margin-bottom: 4px;
 }
 
-.warga-btn-primary:hover:not(:disabled){
-  transform:translateY(-2px);
-  box-shadow:0 8px 20px rgba(255,200,50,.3);
+.warga-page-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--off-white);
+  margin-bottom: 3px;
 }
 
-.warga-btn-primary:disabled{
-  opacity:.6;
-  cursor:not-allowed;
+.warga-page-subtitle {
+  font-size: 0.87rem;
+  color: var(--text-muted);
 }
 
-.warga-btn-outline{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  padding:.75rem 1.35rem;
-  border:1px solid rgba(255,200,50,.65);
-  border-radius:999px;
-  font-family:'Plus Jakarta Sans',sans-serif;
-  font-size:.88rem;
-  font-weight:700;
-  color:var(--yellow);
-  background:rgba(255,200,50,.06);
-  transition:all .2s;
+.warga-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 0;
 }
 
-.warga-btn-outline:hover{
-  background:var(--yellow);
-  color:var(--midnight-navy);
+.warga-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 
-.warga-badge{
-  display:inline-flex;
-  align-items:center;
-  padding:4px 10px;
-  border-radius:999px;
-  font-size:.75rem;
-  font-weight:700;
-  letter-spacing:.02em;
-  text-transform:capitalize;
-  background:rgba(230,82,123,.18);
-  color:#ff85a6;
-  border:1px solid rgba(230,82,123,.3);
-  white-space:nowrap;
+.warga-section-header h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--off-white);
 }
 
+/* ---------- Panel Box: Outline Seragam & Tegas ---------- */
+.warga-panel-box,
+.warga-panel-box.accent-yellow,
+.warga-panel-box.accent-blue,
+.warga-panel-box.accent-coral,
+.warga-panel-box.accent-mint {
+  background: rgba(8, 20, 50, 0.82);
+  border: 1.5px solid var(--panel-outline);
+  border-top: 1.5px solid var(--panel-outline);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 10px 28px rgba(0, 8, 24, 0.45);
+  position: relative;
+  overflow: hidden;
+}
+
+.warga-panel-box .warga-section-header {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Buttons & Badges ---------- */
+.warga-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 18px;
+  background: var(--yellow);
+  color: var(--midnight-navy);
+  border-radius: 999px;
+  font-family: 'Sora', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: transform 0.16s, box-shadow 0.16s;
+  white-space: nowrap;
+}
+.warga-btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(255, 200, 50, 0.28);
+}
+.warga-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.warga-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 200, 50, 0.6);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--yellow);
+  background: rgba(255, 200, 50, 0.07);
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.warga-btn-outline:hover {
+  background: var(--yellow);
+  color: var(--midnight-navy);
+}
+
+.warga-action-link {
+  color: var(--yellow);
+  font-weight: 700;
+  font-size: 0.83rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.16s;
+}
+.warga-action-link:hover {
+  color: #fff;
+}
+
+.warga-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  background: rgba(230, 82, 123, 0.18);
+  color: #ff85a6;
+  border: 1px solid rgba(230, 82, 123, 0.32);
+  white-space: nowrap;
+}
 .warga-badge.status-active,
 .warga-badge.status-berjalan,
-.warga-badge.status-diproses{
-  background:rgba(127,196,240,.16);
-  color:var(--soft-blue);
-  border-color:rgba(127,196,240,.35);
+.warga-badge.status-diproses,
+.warga-badge.status-in_progress {
+  background: rgba(127, 196, 240, 0.16);
+  color: var(--soft-blue);
+  border-color: rgba(127, 196, 240, 0.35);
 }
-
 .warga-badge.status-completed,
-.warga-badge.status-selesai{
-  background:rgba(72,199,142,.18);
-  color:#6ee7b7;
-  border-color:rgba(72,199,142,.35);
+.warga-badge.status-selesai {
+  background: rgba(72, 199, 142, 0.18);
+  color: var(--mint);
+  border-color: rgba(72, 199, 142, 0.35);
 }
-
 .warga-badge.status-delayed,
-.warga-badge.status-terlambat{
-  background:rgba(255,200,50,.18);
-  color:var(--yellow);
-  border-color:rgba(255,200,50,.35);
+.warga-badge.status-terlambat,
+.warga-badge.status-pending {
+  background: rgba(255, 200, 50, 0.16);
+  color: var(--yellow);
+  border-color: rgba(255, 200, 50, 0.35);
 }
 
-/* ---------- Warga Dashboard ---------- */
-.warga-dashboard{display:flex;flex-direction:column;gap:28px}
-.warga-stats{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:18px;
+/* ---------- Progress Bar ---------- */
+.warga-progress-bar {
+  width: 100%;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
 }
-.warga-stat-card{
-  background:var(--card-bg);
-  border:1px solid var(--card-border);
-  border-radius:16px;
-  padding:22px 24px;
-  transition:all .2s;
-  backdrop-filter:blur(8px);
+.warga-progress-bar.compact {
+  height: 6px;
 }
-.warga-stat-card:hover{background:var(--card-bg-hover);transform:translateY(-2px)}
-.warga-stat-card .stat-value{font-family:'Sora',sans-serif;font-size:2rem;font-weight:800;color:var(--yellow);margin-bottom:6px}
-.warga-stat-card .stat-label{font-size:.88rem;color:var(--text-muted);font-weight:500}
-
-/* ---------- Warga Grid & Cards ---------- */
-.warga-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
-  gap:18px;
+.warga-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--yellow), var(--rose-pink));
+  border-radius: 999px;
+  transition: width 0.35s ease;
 }
-
-.warga-card{
-  background:var(--card-bg);
-  border:1px solid var(--card-border);
-  border-radius:16px;
-  padding:20px;
-  transition:all .2s;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
+.progress-meta-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 5px;
 }
-.warga-card:hover{background:var(--card-bg-hover);border-color:rgba(255,255,255,.24);transform:translateY(-2px)}
-.warga-card-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  gap:10px;
-}
-.warga-card h3{color:var(--off-white);font-size:1.05rem;font-weight:700;margin:0}
-.warga-card p{color:var(--text-muted);font-size:.88rem;margin:0}
-.warga-card .warga-meta{color:var(--text-dim);font-size:.8rem}
-.warga-card-footer{
-  margin-top:auto;
-  padding-top:10px;
-  border-top:1px solid rgba(255,255,255,.08);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
+.progress-meta-row strong {
+  color: var(--yellow);
+  font-family: 'Sora', sans-serif;
 }
 
-/* ---------- Warga Progress ---------- */
-.warga-progress-bar{width:100%;height:8px;background:rgba(255,255,255,.14);border-radius:999px;margin:10px 0 6px;overflow:hidden}
-.warga-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--yellow),var(--rose-pink));border-radius:999px;transition:width .4s ease}
-.warga-progress-text{color:var(--yellow);font-size:.84rem;font-weight:700}
-
-/* ---------- Warga Sections ---------- */
-.warga-section{
-  margin-bottom:28px;
-}
-.warga-section-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  margin-bottom:16px;
-}
-.warga-section h2{color:var(--off-white);font-size:1.25rem;font-weight:700}
-.warga-section h3{color:var(--off-white);font-size:1.05rem;margin-bottom:8px}
-.warga-section-text{color:var(--text-muted);font-size:.92rem;line-height:1.6}
-
-.warga-empty-box{
-  background:var(--card-bg);
-  border:1px dashed rgba(255,255,255,.2);
-  border-radius:16px;
-  padding:28px 20px;
-  text-align:center;
-  color:var(--text-muted);
+/* ---------- Dashboard Split Layout ---------- */
+.warga-split-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+  align-items: start;
 }
 
-/* ---------- Warga Filter Controls ---------- */
-.warga-filter-bar{
-  display:flex;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-bottom:22px;
+.featured-project {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: rgba(7, 18, 46, 0.72);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.featured-project:hover {
+  border-color: var(--yellow);
+  transform: translateY(-2px);
+}
+.featured-project-media {
+  height: 132px;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255, 200, 50, 0.22), transparent 55%),
+    radial-gradient(circle at 85% 75%, rgba(230, 82, 123, 0.24), transparent 50%),
+    linear-gradient(135deg, #081739 0%, #152c6b 60%, #262363 100%);
+  background-size: cover;
+  background-position: center;
+  padding: 12px;
+  display: flex;
+  align-items: flex-start;
+}
+.featured-project-overlay {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.featured-tag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 24, 60, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--off-white);
+}
+.featured-project-body {
+  padding: 14px 16px;
+}
+.featured-project-body h3 {
+  font-size: 1.12rem;
+  color: var(--off-white);
+  margin-bottom: 4px;
+}
+.featured-location {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.featured-progress-block {
+  margin-bottom: 12px;
 }
 
+/* ---------- Baris Progres Proyek: Outline Seragam ---------- */
+.editorial-list-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.editorial-list-row:last-child {
+  margin-bottom: 0;
+}
+.editorial-list-row:hover {
+  background: rgba(255, 200, 50, 0.08);
+  border-color: var(--yellow) !important;
+  transform: translateX(3px);
+}
+.editorial-row-info h4 {
+  font-size: 0.9rem;
+  color: var(--off-white);
+  margin-bottom: 2px;
+}
+.editorial-row-info span {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+}
+.editorial-row-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 104px;
+}
+.editorial-row-progress strong {
+  font-size: 0.78rem;
+  color: var(--yellow);
+  min-width: 32px;
+  text-align: right;
+}
+
+/* ---------- Report Feed: Outline Seragam ---------- */
+.report-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.report-feed-item,
+.report-feed-item.completed {
+  display: block;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.report-feed-item:hover,
+.report-feed-item.completed:hover {
+  background: rgba(255, 200, 50, 0.08);
+  border-color: var(--yellow) !important;
+  transform: translateX(3px);
+}
+.report-feed-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+.report-feed-top h4 {
+  font-size: 0.88rem;
+  color: var(--off-white);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+}
+.report-feed-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.report-feed-date {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+/* ---------- Metric Strip ---------- */
+.warga-metric-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 18px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+}
+.warga-metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 100px;
+}
+.metric-label {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.metric-value {
+  font-family: 'Sora', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--off-white);
+  line-height: 1.15;
+}
+.metric-yellow { color: var(--yellow); }
+.metric-coral { color: #ff85a6; }
+.metric-mint { color: var(--mint); }
+.warga-metric-divider {
+  width: 1px;
+  height: 32px;
+  background: var(--border);
+}
+
+/* ---------- Filters, Forms & Lists ---------- */
+.warga-filter-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
 .warga-input,
 .warga-select,
-.warga-textarea{
-  padding:.82rem 1.1rem;
-  border:1px solid rgba(255,255,255,.2);
-  border-radius:14px;
-  font-family:'Plus Jakarta Sans',sans-serif;
-  font-size:.93rem;
-  background:rgba(13,20,66,.75);
-  color:var(--off-white);
-  outline:none;
-  transition:border-color .2s,box-shadow .2s;
+.warga-textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.88rem;
+  background: rgba(10, 22, 58, 0.82);
+  color: var(--off-white);
+  outline: none;
+  width: 100%;
+  transition: border-color 0.18s, box-shadow 0.18s;
 }
-
 .warga-input::placeholder,
-.warga-textarea::placeholder{
-  color:var(--text-dim);
+.warga-textarea::placeholder {
+  color: var(--text-dim);
 }
-
 .warga-input:focus,
 .warga-select:focus,
-.warga-textarea:focus{
-  border-color:var(--yellow);
-  box-shadow:0 0 0 3px rgba(255,200,50,.15);
+.warga-textarea:focus {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 3px rgba(255, 200, 50, 0.14);
+}
+.warga-select option {
+  background: #0d1442;
+  color: #f8f9fa;
+}
+.warga-filter-bar .warga-input {
+  flex: 1;
+  min-width: 220px;
+}
+.warga-filter-bar .warga-select {
+  width: auto;
+  min-width: 155px;
 }
 
-.warga-select option{
-  background:#0d1442;
-  color:#f8f9fa;
+.warga-count-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.warga-count-pill strong {
+  color: var(--yellow);
+  font-family: 'Sora', sans-serif;
 }
 
-.warga-filter-bar .warga-input{
-  flex:1;
-  min-width:240px;
+.project-wide-list {
+  border-top: 1px solid var(--border);
+}
+.project-wide-row {
+  display: grid;
+  grid-template-columns: 196px 1fr;
+  gap: 18px;
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  border-radius: 10px;
+  transition: background 0.18s;
+}
+.project-wide-row:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+.project-wide-thumb {
+  height: 122px;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(255, 200, 50, 0.22), transparent 55%),
+    linear-gradient(135deg, #081739 0%, #152c6b 60%, #262363 100%);
+  background-size: cover;
+  background-position: center;
+  padding: 10px;
+  display: flex;
+  align-items: flex-start;
+  border: 1px solid var(--border);
+}
+.project-wide-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.project-wide-top h3 {
+  font-size: 1.08rem;
+  color: var(--off-white);
+  margin-bottom: 2px;
+}
+.project-wide-location {
+  font-size: 0.82rem;
+  color: var(--soft-blue);
+}
+.project-wide-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.project-wide-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.project-wide-progress {
+  flex: 1;
+  min-width: 180px;
 }
 
-.warga-filter-bar .warga-select{
-  min-width:170px;
+.report-form-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+}
+.report-form-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.warga-field label {
+  display: block;
+  font-family: 'Sora', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--soft-pink);
+  margin-bottom: 6px;
+}
+.warga-textarea {
+  min-height: 125px;
+  resize: vertical;
+}
+.warga-field-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.73rem;
+  color: var(--text-dim);
+}
+.report-upload-box {
+  border: 1px dashed rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  padding: 14px;
+  background: rgba(0, 0, 0, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.report-upload-placeholder {
+  text-align: center;
+  padding: 22px 10px;
+}
+.report-upload-placeholder p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.report-upload-placeholder small {
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+.report-upload-preview img {
+  width: 100%;
+  max-height: 190px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.report-upload-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.uploading-badge {
+  color: var(--yellow);
+  font-weight: 700;
+}
+.report-form-footer {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
 }
 
-/* ---------- Warga Form Card ---------- */
-.warga-form-card{
-  background:var(--card-bg);
-  border:1px solid var(--card-border);
-  border-radius:20px;
-  padding:28px;
-  max-width:680px;
+.warga-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.filter-pill {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.16s;
+}
+.filter-pill:hover {
+  border-color: rgba(255, 200, 50, 0.45);
+  color: #fff;
+}
+.filter-pill.active {
+  background: rgba(255, 200, 50, 0.15);
+  border-color: rgba(255, 200, 50, 0.6);
+  color: var(--yellow);
+}
+.report-list-wrap {
+  border-top: 1px solid var(--border);
+}
+.report-list-row {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 8px;
+  transition: background 0.16s;
+}
+.report-list-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+.report-list-thumb {
+  width: 76px;
+  height: 58px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #0f1e54, #262363);
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Sora', sans-serif;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 0.82rem;
+  border: 1px solid var(--border);
+}
+.report-list-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+.report-list-top h3 {
+  font-size: 0.94rem;
+  color: var(--off-white);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+}
+.report-list-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+.report-type-tag {
+  color: var(--soft-blue);
+  font-weight: 600;
 }
 
-.warga-field{
-  margin-bottom:18px;
+.profile-identity-block {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.profile-avatar-lg {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--yellow), var(--rose-pink));
+  color: var(--midnight-navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Sora', sans-serif;
+  font-size: 1.7rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+.profile-name-row h2 {
+  font-size: 1.3rem;
+  color: var(--off-white);
+}
+.profile-identity-info p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+.profile-identity-info small {
+  font-size: 0.78rem;
+  color: var(--text-dim);
 }
 
-.warga-field label{
-  display:block;
-  font-family:'Sora',sans-serif;
-  font-size:.82rem;
-  font-weight:700;
-  letter-spacing:.05em;
-  text-transform:uppercase;
-  color:var(--soft-pink);
-  margin-bottom:8px;
+/* ---------- Alerts, Empty & Skeleton ---------- */
+.warga-empty-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  padding: 20px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.88rem;
 }
-
-.warga-field .warga-input,
-.warga-field .warga-select,
-.warga-field .warga-textarea{
-  width:100%;
+.warga-alert-error {
+  background: rgba(230, 82, 123, 0.16);
+  border: 1px solid rgba(230, 82, 123, 0.4);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 0.85rem;
+  color: #ff85a6;
+  font-weight: 600;
 }
-
-.warga-textarea{
-  min-height:115px;
-  resize:vertical;
-  line-height:1.55;
+.warga-meta {
+  color: var(--text-dim);
+  font-size: 0.78rem;
 }
-
-.warga-alert-error{
-  background:rgba(230,82,123,.16);
-  border:1px solid rgba(230,82,123,.38);
-  border-radius:12px;
-  padding:.85rem 1.1rem;
-  margin-bottom:18px;
-  font-size:.88rem;
-  color:#ff85a6;
-  font-weight:600;
+.skeleton-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
-
-/* ---------- Warga Report Card ---------- */
-.warga-report-card{
-  background:var(--card-bg);
-  border:1px solid var(--card-border);
-  border-radius:16px;
-  padding:18px 20px;
-  transition:all .2s;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  gap:12px;
+.skeleton {
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 75%);
+  background-size: 200% 100%;
+  animation: wargaPulse 1.3s ease-in-out infinite;
 }
-.warga-report-card:hover{background:var(--card-bg-hover);border-color:rgba(255,255,255,.24)}
-.warga-report-card-title{color:var(--off-white);font-size:1.05rem;font-weight:700;margin:0}
-.warga-report-card-type{color:var(--soft-blue);font-size:.85rem;font-weight:600}
-.warga-report-card-date{color:var(--text-dim);font-size:.78rem}
-
-/* ---------- Warga Action Link ---------- */
-.warga-action-link{
-  color:var(--yellow);
-  font-weight:700;
-  font-size:.88rem;
-  text-decoration:none;
-  display:inline-flex;
-  align-items:center;
-  gap:4px;
-  transition:color .2s;
+.skeleton-header { height: 64px; }
+.skeleton-strip { height: 60px; }
+.skeleton-hero { height: 280px; }
+.skeleton-feed { height: 280px; }
+@keyframes wargaPulse {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
-.warga-action-link:hover{color:#fff}
-
-/* ---------- Warga Profile ---------- */
-.warga-profile-card{
-  background:var(--card-bg);
-  border-radius:20px;
-  padding:26px;
-  border:1px solid var(--card-border);
-  margin-bottom:20px;
-}
-.warga-profile-card h2,
-.warga-profile-card h3{color:var(--off-white);margin-bottom:12px}
-.warga-profile-card p{color:var(--text-muted);font-size:.92rem;line-height:1.65}
-
-.warga-profile-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-top:14px}
-.warga-profile-stat-item{
-  background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.08);
-  border-radius:12px;
-  padding:14px 16px;
-}
-.warga-profile-stats-label{color:var(--text-dim);font-size:.8rem;margin-bottom:4px}
-.warga-profile-stats-value{color:var(--off-white);font-family:'Sora',sans-serif;font-size:1.05rem;font-weight:700}
 
 /* ---------- Responsive ---------- */
-@media (max-width:900px){
-  .warga-sidebar{
-    transform:translateX(-100%);
-    width:260px;
+@media (max-width: 960px) {
+  .warga-split-grid,
+  .project-wide-row,
+  .report-form-layout {
+    grid-template-columns: 1fr;
   }
-  .warga-sidebar.open{
-    transform:translateX(0);
-    box-shadow:12px 0 36px rgba(0,0,0,.55);
+}
+
+@media (max-width: 900px) {
+  .warga-sidebar {
+    transform: translateX(-100%);
   }
-  .sidebar-close-btn{
-    display:flex;
+  .warga-sidebar.open {
+    transform: translateX(0);
+    box-shadow: 10px 0 32px rgba(0, 0, 0, 0.55);
   }
-  .sidebar-backdrop{
-    display:block;
-    position:fixed;
-    inset:0;
-    background:rgba(0,12,32,.65);
-    z-index:1040;
+  .sidebar-close-btn {
+    display: flex;
   }
-  .warga-mobile-bar{
-    display:flex;
-    align-items:center;
-    gap:14px;
-    padding-bottom:16px;
-    margin-bottom:20px;
-    border-bottom:1px solid var(--card-border);
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 12, 32, 0.65);
+    z-index: 1040;
   }
-  .warga-burger{
-    width:40px;
-    height:40px;
-    border-radius:10px;
-    background:var(--card-bg);
-    border:1px solid var(--card-border);
-    color:var(--off-white);
-    font-size:1.2rem;
-    display:flex;
-    align-items:center;
-    justify-content:center;
+  .warga-mobile-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
   }
-  .warga-mobile-brand{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    font-family:'Sora',sans-serif;
-    font-weight:800;
-    font-size:1.05rem;
-    color:var(--off-white);
+  .warga-burger {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    color: var(--off-white);
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
-  .warga-main{
-    margin-left:0;
-    padding:1.25rem 1rem 2.5rem;
+  .warga-mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Sora', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
   }
-  .warga-form-card{
-    padding:20px 16px;
+  .warga-main {
+    margin-left: 0;
+    padding: 14px 14px 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  .warga-metric-divider {
+    display: none;
+  }
+  .warga-metric-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .report-list-row {
+    grid-template-columns: 60px 1fr;
+  }
+  .report-list-action {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Form Card (Tambah Proyek PUPR & Form Lainnya) ---------- */
+.warga-form-card {
+  background: rgba(8, 20, 50, 0.82);
+  border: 1.5px solid var(--panel-outline);
+  border-radius: 16px;
+  padding: 26px 28px;
+  box-shadow: 0 10px 28px rgba(0, 8, 24, 0.45);
+  margin-top: 20px;
+}
+
+.warga-form-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.warga-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.warga-field label {
+  margin-bottom: 2px;
+}
+
+/* ---------- Floating Toast Notification ---------- */
+.warga-toast {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 12px 32px rgba(0, 8, 24, 0.55);
+  animation: toastSlideDown 0.25s ease-out;
+  max-width: 90vw;
+}
+
+.warga-toast.success {
+  background: rgba(16, 48, 42, 0.96);
+  border: 1.5px solid #6ee7b7;
+  color: #6ee7b7;
+}
+
+.warga-toast.error {
+  background: rgba(56, 18, 32, 0.96);
+  border: 1.5px solid #ff85a6;
+  color: #ff85a6;
+}
+
+.warga-toast-close {
+  color: inherit;
+  opacity: 0.75;
+  font-size: 0.95rem;
+  font-weight: 800;
+  padding: 0 4px;
+}
+.warga-toast-close:hover {
+  opacity: 1;
+}
+
+@keyframes toastSlideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -18px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
 }

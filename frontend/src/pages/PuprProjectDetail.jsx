@@ -22,14 +22,12 @@ export default function PuprProjectDetail() {
   const [progressHistory, setProgressHistory] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Form tambah catatan progres baru (POST /api/projects/:projectId/progress)
   const [progressPercentage, setProgressPercentage] = useState(0);
   const [progressDesc, setProgressDesc] = useState('');
   const [progressMedia, setProgressMedia] = useState([]);
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const [savingProgress, setSavingProgress] = useState(false);
 
-  // Form edit data proyek (PUT /api/projects/:id)
   const [editData, setEditData] = useState({
     project_name: '',
     category_id: '',
@@ -47,6 +45,13 @@ export default function PuprProjectDetail() {
   const [feedback, setFeedback] = useState({ type: '', message: '' });
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
+
+  // Auto-hide toast setelah 3.5 detik
+  useEffect(() => {
+    if (!feedback.message) return;
+    const timer = setTimeout(() => setFeedback({ type: '', message: '' }), 3500);
+    return () => clearTimeout(timer);
+  }, [feedback]);
 
   const fetchAll = async () => {
     const token = localStorage.getItem('infraview_token');
@@ -101,7 +106,6 @@ export default function PuprProjectDetail() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  // Upload foto/video dokumentasi ke POST /api/uploads (field name: 'file')
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -136,6 +140,7 @@ export default function PuprProjectDetail() {
             caption: file.name,
           },
         ]);
+        setFeedback({ type: 'success', message: 'File dokumentasi berhasil diunggah!' });
       }
     } catch (err) {
       console.error('Upload media error:', err.response?.data || err.message);
@@ -149,7 +154,6 @@ export default function PuprProjectDetail() {
     }
   };
 
-  // POST /api/projects/:projectId/progress
   const handleCreateProgress = async (e) => {
     e.preventDefault();
     setFeedback({ type: '', message: '' });
@@ -184,7 +188,7 @@ export default function PuprProjectDetail() {
 
       setProgressDesc('');
       setProgressMedia([]);
-      setFeedback({ type: 'success', message: 'Laporan progres lapangan berhasil ditambahkan!' });
+      setFeedback({ type: 'success', message: 'Laporan progres lapangan berhasil disimpan!' });
       await fetchAll();
     } catch (err) {
       console.error('Create progress error:', err.response?.data || err.message);
@@ -197,7 +201,6 @@ export default function PuprProjectDetail() {
     }
   };
 
-  // PUT /api/projects/:id
   const handleUpdateProject = async (e) => {
     e.preventDefault();
     setFeedback({ type: '', message: '' });
@@ -241,7 +244,6 @@ export default function PuprProjectDetail() {
     }
   };
 
-  // DELETE /api/projects/:id
   const handleDeleteProject = async () => {
     if (!window.confirm('Yakin ingin menghapus proyek ini secara permanen?')) return;
 
@@ -269,15 +271,16 @@ export default function PuprProjectDetail() {
 
   if (loading) {
     return (
-      <div className="warga-loading">
-        <p>Memuat detail proyek...</p>
+      <div className="skeleton-stack">
+        <div className="skeleton skeleton-header" />
+        <div className="skeleton skeleton-hero" />
       </div>
     );
   }
 
   if (!project) {
     return (
-      <div className="warga-section">
+      <div className="warga-dashboard-wrap">
         <div className="warga-alert-error">Proyek tidak ditemukan</div>
         <Link to="/pupr/proyek" className="warga-action-link">
           ← Kembali ke Kelola Proyek
@@ -287,14 +290,33 @@ export default function PuprProjectDetail() {
   }
 
   return (
-    <div className="warga-section">
-      <div style={{ marginBottom: 16 }}>
+    <div className="warga-dashboard-wrap">
+      {/* Floating Toast Notification */}
+      {feedback.message && (
+        <div
+          className={`warga-toast ${feedback.type === 'error' ? 'error' : 'success'}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span>{feedback.message}</span>
+          <button
+            type="button"
+            className="warga-toast-close"
+            onClick={() => setFeedback({ type: '', message: '' })}
+            aria-label="Tutup notifikasi"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      <div>
         <Link to="/pupr/proyek" className="warga-action-link">
           ← Kembali ke Kelola Proyek
         </Link>
       </div>
 
-      <div className="warga-page-header">
+      <header className="warga-hero-header">
         <div>
           <h1 className="warga-page-title">{project.project_name}</h1>
           <p className="warga-page-subtitle">{project.location || 'Lokasi tidak ditetapkan'}</p>
@@ -302,53 +324,39 @@ export default function PuprProjectDetail() {
         <span className={`warga-badge status-${(project.status || '').toLowerCase()}`}>
           {STATUS_LABELS[project.status] || project.status || 'Perencanaan'}
         </span>
-      </div>
-
-      {feedback.message && (
-        <div
-          className={feedback.type === 'error' ? 'warga-alert-error' : 'warga-profile-card'}
-          style={
-            feedback.type === 'success'
-              ? {
-                  background: 'rgba(72,199,142,.16)',
-                  borderColor: 'rgba(72,199,142,.38)',
-                  color: '#6ee7b7',
-                  padding: '0.9rem 1.1rem',
-                  fontWeight: 600,
-                }
-              : undefined
-          }
-        >
-          {feedback.message}
-        </div>
-      )}
+      </header>
 
       {/* Ringkasan Proyek */}
-      <div className="warga-stats" style={{ marginBottom: 24 }}>
-        <div className="warga-stat-card">
-          <div className="stat-label" style={{ marginBottom: 6 }}>Anggaran Proyek</div>
-          <div style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--off-white)' }}>
+      <section className="warga-metric-strip" style={{ marginBottom: 0 }}>
+        <div className="warga-metric-item">
+          <span className="metric-label">Anggaran Proyek</span>
+          <strong style={{ fontSize: '1.05rem', color: 'var(--off-white)' }}>
             Rp {Number(project.budget || 0).toLocaleString('id-ID')}
-          </div>
+          </strong>
         </div>
-        <div className="warga-stat-card">
-          <div className="stat-label" style={{ marginBottom: 6 }}>Periode Pelaksanaan</div>
-          <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--off-white)' }}>
+        <div className="warga-metric-divider" />
+        <div className="warga-metric-item">
+          <span className="metric-label">Periode Pelaksanaan</span>
+          <strong style={{ fontSize: '0.98rem', color: 'var(--off-white)' }}>
             {formatDateInput(project.start_date) || '—'} s/d {formatDateInput(project.end_date) || '—'}
-          </div>
+          </strong>
         </div>
-        <div className="warga-stat-card">
-          <div className="stat-label" style={{ marginBottom: 6 }}>Progres Aktual</div>
-          <div className="stat-value" style={{ fontSize: '1.6rem', marginBottom: 0 }}>
+        <div className="warga-metric-divider" />
+        <div className="warga-metric-item">
+          <span className="metric-label">Progres Aktual</span>
+          <strong className="metric-value metric-yellow">
             {Number(project.actual_progress) || 0}%
-          </div>
+          </strong>
         </div>
-      </div>
+      </section>
 
-      {/* Form Tambah Update Progres & Dokumentasi Lapangan */}
-      <div className="warga-form-card" style={{ maxWidth: '100%', marginBottom: 24 }}>
-        <h2 style={{ fontSize: '1.2rem', marginBottom: 16 }}>Catat Progres &amp; Dokumentasi Lapangan</h2>
-        <form onSubmit={handleCreateProgress}>
+      {/* Form Update Progres */}
+      <section className="warga-panel-box">
+        <div className="warga-section-header">
+          <h2>Catat Progres &amp; Dokumentasi Lapangan</h2>
+        </div>
+
+        <form onSubmit={handleCreateProgress} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="warga-field">
             <label htmlFor="upd-progress">Persentase Progres Terbaru ({progressPercentage}%)</label>
             <input
@@ -398,13 +406,13 @@ export default function PuprProjectDetail() {
             </div>
 
             {progressMedia.length > 0 && (
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
                 {progressMedia.map((m, i) => (
                   <div
                     key={i}
                     style={{
                       background: 'rgba(255,255,255,.06)',
-                      border: '1px solid rgba(255,255,255,.12)',
+                      border: '1px solid rgba(255,255,255,.16)',
                       borderRadius: '10px',
                       padding: '8px 12px',
                       fontSize: '0.82rem',
@@ -427,21 +435,26 @@ export default function PuprProjectDetail() {
             )}
           </div>
 
-          <button
-            type="submit"
-            className="warga-btn-primary"
-            disabled={savingProgress || uploadingMedia}
-          >
-            {savingProgress ? 'Menyimpan...' : 'Simpan Update Progres'}
-          </button>
+          <div>
+            <button
+              type="submit"
+              className="warga-btn-primary"
+              disabled={savingProgress || uploadingMedia}
+            >
+              {savingProgress ? 'Menyimpan...' : 'Simpan Update Progres'}
+            </button>
+          </div>
         </form>
-      </div>
+      </section>
 
-      {/* Form Edit Informasi & Status Proyek */}
-      <div className="warga-form-card" style={{ maxWidth: '100%', marginBottom: 24 }}>
-        <h2 style={{ fontSize: '1.2rem', marginBottom: 16 }}>Edit Informasi &amp; Status Proyek</h2>
-        <form onSubmit={handleUpdateProject}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+      {/* Form Edit Informasi Proyek */}
+      <section className="warga-panel-box">
+        <div className="warga-section-header">
+          <h2>Edit Informasi &amp; Status Proyek</h2>
+        </div>
+
+        <form onSubmit={handleUpdateProject} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
             <div className="warga-field">
               <label htmlFor="edit-name">Nama Proyek</label>
               <input
@@ -470,7 +483,7 @@ export default function PuprProjectDetail() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
             <div className="warga-field">
               <label htmlFor="edit-cat">Kategori</label>
               <select
@@ -500,7 +513,7 @@ export default function PuprProjectDetail() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
             <div className="warga-field">
               <label htmlFor="edit-budget">Anggaran (Rp)</label>
               <input
@@ -578,30 +591,33 @@ export default function PuprProjectDetail() {
             </button>
           </div>
         </form>
-      </div>
+      </section>
 
-      {/* Riwayat Progres & Media */}
-      <section className="warga-section" style={{ marginBottom: 0 }}>
-        <h2 style={{ marginBottom: 16 }}>Riwayat Pembaruan Progres</h2>
+      {/* Riwayat Progres */}
+      <section className="warga-panel-box">
+        <div className="warga-section-header">
+          <h2>Riwayat Pembaruan Progres</h2>
+        </div>
+
         {progressHistory.length === 0 ? (
           <div className="warga-empty-box">
             Belum ada riwayat pembaruan progres untuk proyek ini.
           </div>
         ) : (
-          <div className="warga-grid">
+          <div className="report-feed">
             {progressHistory.map((item) => (
-              <div key={item.progress_id} className="warga-card">
-                <div className="warga-card-header">
-                  <span className="warga-progress-text" style={{ fontSize: '1.1rem' }}>
+              <div key={item.progress_id} className="report-feed-item" style={{ cursor: 'default' }}>
+                <div className="report-feed-top">
+                  <strong style={{ color: 'var(--yellow)', fontSize: '0.96rem' }}>
                     Progres: {item.progress_percentage}%
-                  </span>
+                  </strong>
                   <span className="warga-meta">
                     {item.created_at ? new Date(item.created_at).toLocaleDateString('id-ID') : ''}
                   </span>
                 </div>
-                <p>{item.description}</p>
+                <p style={{ fontSize: '0.88rem', margin: '6px 0' }}>{item.description}</p>
                 {item.media && item.media.length > 0 && (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8, marginTop: 6 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8, marginTop: 8 }}>
                     {item.media.map((m) =>
                       m.media_type === 'video' ? (
                         <video
@@ -621,8 +637,8 @@ export default function PuprProjectDetail() {
                     )}
                   </div>
                 )}
-                <div className="warga-card-footer">
-                  <span className="warga-meta">Oleh: {item.updater_name || 'Petugas PUPR'}</span>
+                <div className="warga-meta" style={{ marginTop: 8 }}>
+                  Oleh: {item.updater_name || 'Petugas PUPR'}
                 </div>
               </div>
             ))}

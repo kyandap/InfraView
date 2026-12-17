@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import '../styles/global.css';
 
@@ -51,6 +51,17 @@ export default function PuprReportList() {
     };
   }, [navigate]);
 
+  const formatDate = (dateStr) => {
+    if (!dateStr) return 'Tidak diketahui';
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
+
   const filteredReports = useMemo(() => {
     let result = [...reports];
 
@@ -76,91 +87,112 @@ export default function PuprReportList() {
 
   if (loading) {
     return (
-      <div className="warga-loading">
-        <p>Memuat laporan warga...</p>
+      <div className="skeleton-stack">
+        <div className="skeleton skeleton-header" />
+        <div className="skeleton skeleton-hero" />
       </div>
     );
   }
 
   return (
-    <div className="warga-section">
-      <div className="warga-page-header">
+    <div className="warga-dashboard-wrap">
+      <header className="warga-hero-header">
         <div>
-          <h1 className="warga-page-title">Laporan Masuk dari Warga</h1>
+          <h1 className="warga-page-title">Laporan Masuk</h1>
           <p className="warga-page-subtitle">
-            Verifikasi aduan kerusakan infrastruktur, ubah status penanganan, dan kirim tanggapan resmi.
+            Verifikasi aduan kerusakan, ubah status penanganan, dan kirim tanggapan resmi.
           </p>
         </div>
-      </div>
-
-      <div className="warga-filter-bar">
-        <input
-          type="text"
-          className="warga-input"
-          placeholder="Cari judul laporan, jenis, lokasi, atau pelapor..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
-        <select
-          className="warga-select"
-          value={selectedStatus}
-          onChange={(e) => setSelectedStatus(e.target.value)}
-        >
-          <option value="">Semua Status</option>
-          <option value="menunggu_verifikasi">Menunggu Verifikasi</option>
-          <option value="diteruskan">Diteruskan</option>
-          <option value="dalam_penanganan">Dalam Penanganan</option>
-          <option value="selesai">Selesai</option>
-          <option value="ditolak">Ditolak</option>
-        </select>
-      </div>
-
-      {error ? (
-        <div className="warga-alert-error">{error}</div>
-      ) : filteredReports.length === 0 ? (
-        <div className="warga-empty-box">
-          Tidak ada laporan warga yang sesuai dengan filter.
+        <div className="warga-count-pill">
+          <strong>{filteredReports.length}</strong> laporan
         </div>
-      ) : (
-        <div className="warga-grid">
-          {filteredReports.map((report) => (
-            <div key={report.report_id} className="warga-report-card">
-              <div>
-                <div className="warga-card-header" style={{ marginBottom: 8 }}>
-                  <h3 className="warga-report-card-title">
-                    {report.title || 'Laporan Tanpa Judul'}
-                  </h3>
-                  <span className={`warga-badge status-${(report.status || '').toLowerCase()}`}>
-                    {STATUS_LABELS[report.status] || report.status || 'Menunggu Verifikasi'}
-                  </span>
+      </header>
+
+      <section className="warga-panel-box" style={{ padding: '20px 22px' }}>
+        <div
+          className="warga-filter-bar"
+          style={{
+            marginBottom: 20,
+            paddingBottom: 16,
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          }}
+        >
+          <input
+            type="text"
+            className="warga-input"
+            placeholder="Cari judul laporan, jenis, lokasi, atau pelapor..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          <select
+            className="warga-select"
+            value={selectedStatus}
+            onChange={(e) => setSelectedStatus(e.target.value)}
+          >
+            <option value="">Semua Status</option>
+            <option value="menunggu_verifikasi">Menunggu Verifikasi</option>
+            <option value="diteruskan">Diteruskan</option>
+            <option value="dalam_penanganan">Dalam Penanganan</option>
+            <option value="selesai">Selesai</option>
+            <option value="ditolak">Ditolak</option>
+          </select>
+        </div>
+
+        {error ? (
+          <div className="warga-alert-error">{error}</div>
+        ) : filteredReports.length === 0 ? (
+          <div className="warga-empty-box">
+            Tidak ada laporan warga yang sesuai dengan filter.
+          </div>
+        ) : (
+          <div className="report-feed">
+            {filteredReports.map((report) => (
+              <article
+                key={report.report_id}
+                className="report-feed-item"
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 14,
+                  flexWrap: 'wrap',
+                  padding: '14px 16px',
+                }}
+                onClick={() => navigate(`/pupr/laporan/${report.report_id}`)}
+              >
+                <div style={{ flex: 1, minWidth: 220 }}>
+                  <div className="report-list-top">
+                    <h3>{report.title || 'Laporan Tanpa Judul'}</h3>
+                    <span className={`warga-badge status-${(report.status || '').toLowerCase()}`}>
+                      {STATUS_LABELS[report.status] || report.status || 'Menunggu Verifikasi'}
+                    </span>
+                  </div>
+                  <div className="report-list-meta">
+                    <span className="report-type-tag">
+                      {report.infrastructure_type || 'Infrastruktur'}
+                    </span>
+                    {report.location && <span>{report.location}</span>}
+                    <span>Pelapor: {report.reporter_name || 'Warga'}</span>
+                    <span>{formatDate(report.created_at)}</span>
+                  </div>
                 </div>
 
-                <p className="warga-report-card-type" style={{ marginBottom: 4 }}>
-                  {report.infrastructure_type || 'Infrastruktur'}
-                </p>
-
-                {report.location && (
-                  <p className="warga-meta" style={{ marginBottom: 4 }}>
-                    {report.location}
-                  </p>
-                )}
-
-                <p className="warga-report-card-date">
-                  Pelapor: {report.reporter_name || 'Warga'} •{' '}
-                  {report.created_at ? new Date(report.created_at).toLocaleDateString('id-ID') : 'Tidak diketahui'}
-                </p>
-              </div>
-
-              <div className="warga-card-footer">
-                <span className="warga-meta">ID #{report.report_id}</span>
-                <Link to={`/pupr/laporan/${report.report_id}`} className="warga-action-link">
+                <button
+                  type="button"
+                  className="warga-btn-outline"
+                  style={{ padding: '6px 14px', fontSize: '0.8rem' }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/pupr/laporan/${report.report_id}`);
+                  }}
+                >
                   Tindak Lanjuti →
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+                </button>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

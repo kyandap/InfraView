@@ -82,13 +82,13 @@ export default function RegisterPage() {
 
   const EyeIcon = ({ open }) =>
     open ? (
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
         <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
         <line x1="1" y1="1" x2="23" y2="23" />
       </svg>
     ) : (
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
         <circle cx="12" cy="12" r="3" />
       </svg>
@@ -111,12 +111,27 @@ export default function RegisterPage() {
           </div>
 
           <div className="register-city-scape">
-            <div className="city-buildings">
-              <div className="building b1" />
-              <div className="building b2" />
-              <div className="building b3" />
-              <div className="building b4" />
-              <div className="building b5" />
+            <div className="city-scroll-track">
+              <div className="city-buildings">
+                <div className="building b1" />
+                <div className="building b2" />
+                <div className="building b3" />
+                <div className="building b4" />
+                <div className="building b5" />
+                <div className="building b2" />
+                <div className="building b4" />
+                <div className="building b1" />
+              </div>
+              <div className="city-buildings">
+                <div className="building b1" />
+                <div className="building b2" />
+                <div className="building b3" />
+                <div className="building b4" />
+                <div className="building b5" />
+                <div className="building b2" />
+                <div className="building b4" />
+                <div className="building b1" />
+              </div>
             </div>
             <div className="construction-crane">
               <div className="crane-arm" />
@@ -127,7 +142,7 @@ export default function RegisterPage() {
 
           <div className="register-sidewalk">
             <div className="mascot-container">
-              <img src="/images/mascot.png" alt="" />
+              <img src="/images/mascot.png" alt="Maskot InfraView" />
               <div className="mascot-shadow" />
             </div>
             <div className="road">
@@ -146,7 +161,7 @@ export default function RegisterPage() {
             {success ? (
               <div className="register-success">
                 <div className="success-circle">
-                  <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </div>
@@ -163,7 +178,7 @@ export default function RegisterPage() {
             ) : (
               <>
                 <div className="register-brand">
-                  <div className="register-logo-mark">IV</div>
+                  <img src="/images/logo.png" alt="InfraView Logo" className="register-logo-img" />
                   <h2>Daftar Akun</h2>
                   <p className="register-subtitle">Lengkapi data diri untuk membuat akun warga</p>
                 </div>
@@ -175,28 +190,51 @@ export default function RegisterPage() {
                 )}
 
                 <form onSubmit={handleRegister} className="register-form">
-                  <div className="form-group">
-                    <label htmlFor="register-name" className="form-label">
-                      <svg className="form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                      </svg>
-                      Nama Lengkap
-                    </label>
-                    <input
-                      type="text"
-                      id="register-name"
-                      value={name}
-                      onChange={(e) => {
-                        setName(e.target.value);
-                        if (error) setError('');
-                      }}
-                      required
-                      autoComplete="name"
-                      className="form-input"
-                      placeholder="Nama lengkapmu"
-                      name="name"
-                    />
+                  <div className="form-row-2">
+                    <div className="form-group">
+                      <label htmlFor="register-name" className="form-label">
+                        <svg className="form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                          <circle cx="12" cy="7" r="4" />
+                        </svg>
+                        Nama Lengkap
+                      </label>
+                      <input
+                        type="text"
+                        id="register-name"
+                        value={name}
+                        onChange={(e) => {
+                          setName(e.target.value);
+                          if (error) setError('');
+                        }}
+                        required
+                        autoComplete="name"
+                        className="form-input"
+                        placeholder="Nama lengkapmu"
+                        name="name"
+                      />
+                    </div>
+
+                    <div className="form-group">
+                      <label htmlFor="register-phone" className="form-label">
+                        <svg className="form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.35 19.35 0 0 1-1.89-7.14A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                        No. Telepon <span className="optional-tag">(Opsional)</span>
+                      </label>
+                      <input
+                        type="tel"
+                        id="register-phone"
+                        value={phone}
+                        onChange={(e) => {
+                          setPhone(e.target.value);
+                          if (error) setError('');
+                        }}
+                        placeholder="+628xxxxxxxxxx"
+                        className="form-input"
+                        name="phone"
+                      />
+                    </div>
                   </div>
 
                   <div className="form-group">
@@ -223,91 +261,72 @@ export default function RegisterPage() {
                     />
                   </div>
 
-                  <div className="form-group">
-                    <label htmlFor="register-phone" className="form-label">
-                      <svg className="form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.35 19.35 0 0 1-1.89-7.14A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-                      </svg>
-                      Nomor Telepon <span className="optional-tag">(Opsional)</span>
-                    </label>
-                    <input
-                      type="tel"
-                      id="register-phone"
-                      value={phone}
-                      onChange={(e) => {
-                        setPhone(e.target.value);
-                        if (error) setError('');
-                      }}
-                      placeholder="+628xxxxxxxxxx"
-                      className="form-input"
-                      name="phone"
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="register-password" className="form-label">
-                      <svg className="form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                      </svg>
-                      Password
-                    </label>
-                    <div className="form-input-wrapper">
-                      <input
-                        type={showPassword ? 'text' : 'password'}
-                        id="register-password"
-                        value={password}
-                        onChange={(e) => {
-                          setPassword(e.target.value);
-                          if (error) setError('');
-                        }}
-                        required
-                        autoComplete="new-password"
-                        className="form-input has-toggle"
-                        placeholder="Minimal 8 karakter"
-                        name="password"
-                      />
-                      <button
-                        type="button"
-                        className="toggle-password"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                      >
-                        <EyeIcon open={showPassword} />
-                      </button>
+                  <div className="form-row-2">
+                    <div className="form-group">
+                      <label htmlFor="register-password" className="form-label">
+                        <svg className="form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                        Password
+                      </label>
+                      <div className="form-input-wrapper">
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          id="register-password"
+                          value={password}
+                          onChange={(e) => {
+                            setPassword(e.target.value);
+                            if (error) setError('');
+                          }}
+                          required
+                          autoComplete="new-password"
+                          className="form-input has-toggle"
+                          placeholder="Min. 8 karakter"
+                          name="password"
+                        />
+                        <button
+                          type="button"
+                          className="toggle-password"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                        >
+                          <EyeIcon open={showPassword} />
+                        </button>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="form-group">
-                    <label htmlFor="register-confirm-password" className="form-label">
-                      <svg className="form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                      </svg>
-                      Konfirmasi Password
-                    </label>
-                    <div className="form-input-wrapper">
-                      <input
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        id="register-confirm-password"
-                        value={confirmPassword}
-                        onChange={(e) => {
-                          setConfirmPassword(e.target.value);
-                          if (error) setError('');
-                        }}
-                        required
-                        autoComplete="new-password"
-                        className="form-input has-toggle"
-                        placeholder="Ulangi password"
-                        name="confirmPassword"
-                      />
-                      <button
-                        type="button"
-                        className="toggle-password"
-                        onClick={() => setShowConfirmPassword((prev) => !prev)}
-                        aria-label={showConfirmPassword ? 'Sembunyikan konfirmasi password' : 'Tampilkan konfirmasi password'}
-                      >
-                        <EyeIcon open={showConfirmPassword} />
-                      </button>
+                    <div className="form-group">
+                      <label htmlFor="register-confirm-password" className="form-label">
+                        <svg className="form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                        Konfirmasi Password
+                      </label>
+                      <div className="form-input-wrapper">
+                        <input
+                          type={showConfirmPassword ? 'text' : 'password'}
+                          id="register-confirm-password"
+                          value={confirmPassword}
+                          onChange={(e) => {
+                            setConfirmPassword(e.target.value);
+                            if (error) setError('');
+                          }}
+                          required
+                          autoComplete="new-password"
+                          className="form-input has-toggle"
+                          placeholder="Ulangi password"
+                          name="confirmPassword"
+                        />
+                        <button
+                          type="button"
+                          className="toggle-password"
+                          onClick={() => setShowConfirmPassword((prev) => !prev)}
+                          aria-label={showConfirmPassword ? 'Sembunyikan konfirmasi password' : 'Tampilkan konfirmasi password'}
+                        >
+                          <EyeIcon open={showConfirmPassword} />
+                        </button>
+                      </div>
                     </div>
                   </div>
 

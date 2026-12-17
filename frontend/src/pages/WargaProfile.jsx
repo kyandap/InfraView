@@ -1,153 +1,218 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import '../styles/global.css';
 
 export default function WargaProfile() {
   const [user, setUser] = useState(null);
+  const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   useEffect(() => {
     let cancelled = false;
 
-    const fetchUser = async () => {
+    const init = async () => {
       const token = localStorage.getItem('infraview_token');
       if (!token) {
         navigate('/login', { replace: true });
         return;
       }
 
+      // Ambil dari localStorage dulu agar nama langsung muncul
       try {
-        const res = await axios.get('/api/auth/verify', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const verifiedUser = res.data?.user;
-        if (verifiedUser?.role !== 'warga') {
-          navigate('/', { replace: true });
-          return;
-        }
-        if (!cancelled) setUser(verifiedUser);
-      } catch (err) {
-        console.error('Fetch profile error:', err.response?.data || err.message);
-        if (!cancelled) navigate('/login', { replace: true });
-      } finally {
-        if (!cancelled) setLoading(false);
+        const storedUser = JSON.parse(localStorage.getItem('infraview_user') || 'null');
+        if (storedUser && !cancelled) setUser(storedUser);
+      } catch {
+        // abaikan jika JSON rusak
       }
+
+      const headers = { Authorization: `Bearer ${token}` };
+
+      const [verifyRes, reportsRes] = await Promise.allSettled([
+        axios.get('/api/auth/verify', { headers }),
+        axios.get('/api/reports', { headers }),
+      ]);
+
+      if (cancelled) return;
+
+      if (verifyRes.status === 'fulfilled') {
+        const verifiedUser = verifyRes.value.data?.user || verifyRes.value.data?.data;
+        if (verifiedUser) {
+          setUser((prev) => ({ ...(prev || {}), ...verifiedUser }));
+        }
+      }
+
+      if (reportsRes.status === 'fulfilled') {
+        const repList = reportsRes.value.data?.data || reportsRes.value.data || [];
+        setReports(Array.isArray(repList) ? repList : []);
+      }
+
+      setLoading(false);
     };
 
-    fetchUser();
+    init();
     return () => {
       cancelled = true;
     };
   }, [navigate]);
 
+  const handleLogout = () => {
+    localStorage.removeItem('infraview_token');
+    localStorage.removeItem('infraview_user');
+    navigate('/login', { replace: true });
+  };
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return '-';
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  };
+
   if (loading) {
     return (
-      <div className="warga-loading">
-        <p>Memuat profil...</p>
+      <div className="skeleton-stack">
+        <div className="skeleton skeleton-header" />
+        <div className="skeleton skeleton-hero" />
       </div>
     );
   }
 
-  if (!user) {
-    return (
-      <div className="warga-section">
-        <div className="warga-alert-error">Profil tidak ditemukan</div>
-        <Link to="/dashboard/warga" className="warga-action-link">
-          ← Kembali ke Dashboard
-        </Link>
-      </div>
-    );
-  }
+  const displayName =
+    user?.name ||
+    user?.full_name ||
+    user?.fullName ||
+    user?.nama ||
+    user?.username ||
+    user?.email?.split('@')[0] ||
+    'Warga';
+
+  const avatarInitial = displayName.charAt(0).toUpperCase();
+  const joinedDate = formatDate(user?.createdAt || user?.created_at);
+  const completedCount = reports.filter((r) =>
+    ['selesai', 'completed'].includes((r.status || '').toLowerCase())
+  ).length;
+  const processingCount = reports.filter((r) =>
+    ['diproses', 'proses', 'active', 'in_progress'].includes((r.status || '').toLowerCase())
+  ).length;
 
   return (
-    <div className="warga-section">
-      <div className="warga-page-header">
+    <div className="warga-dashboard-wrap">
+      <header className="warga-hero-header">
         <div>
+          <span className="warga-eyebrow">Akun Pengguna</span>
           <h1 className="warga-page-title">Profil Saya</h1>
           <p className="warga-page-subtitle">
-            Informasi akun warga yang terdaftar pada sistem InfraView.
+            Informasi akun dan ringkasan aktivitas pelaporanmu.
           </p>
         </div>
-      </div>
+        <button
+          type="button"
+          className="warga-btn-outline"
+          onClick={handleLogout}
+        >
+          Keluar Akun
+        </button>
+      </header>
 
-      {/* User Info Card */}
-      <div className="warga-profile-card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-          <div
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: '50%',
-              background: 'linear-gradient(135deg, var(--yellow), var(--rose-pink))',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <span style={{ fontFamily: 'Sora', fontSize: '1.75rem', color: 'var(--midnight-navy)', fontWeight: '800' }}>
-              {user.name?.charAt(0)?.toUpperCase() || 'W'}
-            </span>
-          </div>
-          <div>
-            <div style={{ fontSize: '1.25rem', color: 'var(--off-white)', fontWeight: '700', marginBottom: 4 }}>
-              {user.name || 'Nama Tidak Diketahui'}
+      {/* Kartu Identitas Utama */}
+      <section className="warga-panel-box accent-yellow">
+        <div
+          className="profile-identity-block"
+          style={{ background: 'transparent', border: 'none', padding: 0, marginBottom: 0 }}
+        >
+          <div className="profile-avatar-lg">{avatarInitial}</div>
+          <div className="profile-identity-info">
+            <div className="profile-name-row">
+              <h2>{displayName}</h2>
+              <span className="warga-badge status-active">
+                {user?.role || 'Warga'}
+              </span>
             </div>
-            <div style={{ fontSize: '.9rem', color: 'var(--text-muted)' }}>
-              {user.email || 'Email tidak tersedia'}
-            </div>
-          </div>
-        </div>
-
-        <div style={{ marginTop: '20px', paddingTop: '18px', borderTop: '1px solid rgba(255,255,255,.1)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-            <span className="warga-meta">Peran Akun</span>
-            <span className="warga-badge status-active">Warga</span>
-          </div>
-          <p>
-            Akun terdaftar dalam sistem transparansi pembangunan infrastruktur InfraView. Anda dapat memantau proyek pembangunan dan melaporkan kerusakan infrastruktur di lingkungan sekitar.
-          </p>
-        </div>
-      </div>
-
-      {/* Account Status */}
-      <section className="warga-profile-card">
-        <h2>Ringkasan Aktivitas</h2>
-        <div className="warga-profile-stats">
-          <div className="warga-profile-stat-item">
-            <div className="warga-profile-stats-label">Terdaftar sejak</div>
-            <div className="warga-profile-stats-value">{user.createdAt || 'Aktif'}</div>
-          </div>
-          <div className="warga-profile-stat-item">
-            <div className="warga-profile-stats-label">Total laporan</div>
-            <div className="warga-profile-stats-value">{user.totalReports ?? 0}</div>
-          </div>
-          <div className="warga-profile-stat-item">
-            <div className="warga-profile-stats-label">Laporan aktif</div>
-            <div className="warga-profile-stats-value">{user.activeReports ?? 0}</div>
-          </div>
-          <div className="warga-profile-stat-item">
-            <div className="warga-profile-stats-label">Selesai</div>
-            <div className="warga-profile-stats-value">{user.completedReports ?? 0}</div>
+            <p>{user?.email || 'Email tidak tersedia'}</p>
+            {joinedDate !== '-' && (
+              <small>Bergabung sejak {joinedDate}</small>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Logout */}
-      <div style={{ marginTop: '24px', maxWidth: 320 }}>
-        <button
-          type="button"
-          className="warga-profile-logout"
-          onClick={() => {
-            localStorage.removeItem('infraview_token');
-            localStorage.removeItem('infraview_user');
-            navigate('/login');
-          }}
-        >
-          Logout
-        </button>
+      {/* Grid Informasi Detail & Aktivitas */}
+      <div className="warga-split-grid">
+        <section className="warga-panel-box accent-blue">
+          <div className="warga-section-header">
+            <h2>Informasi Akun</h2>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="editorial-list-row" style={{ cursor: 'default', borderLeftColor: 'var(--yellow)' }}>
+              <div className="editorial-row-info">
+                <span>Nama Lengkap</span>
+                <h4>{displayName}</h4>
+              </div>
+            </div>
+
+            <div className="editorial-list-row" style={{ cursor: 'default', borderLeftColor: 'var(--soft-blue)' }}>
+              <div className="editorial-row-info">
+                <span>Email</span>
+                <h4>{user?.email || '-'}</h4>
+              </div>
+            </div>
+
+            {(user?.phone || user?.phone_number || user?.no_hp) && (
+              <div className="editorial-list-row" style={{ cursor: 'default', borderLeftColor: 'var(--mint)' }}>
+                <div className="editorial-row-info">
+                  <span>Nomor Telepon</span>
+                  <h4>{user?.phone || user?.phone_number || user?.no_hp}</h4>
+                </div>
+              </div>
+            )}
+
+            <div className="editorial-list-row" style={{ cursor: 'default', borderLeftColor: 'var(--rose-pink)' }}>
+              <div className="editorial-row-info">
+                <span>Peran</span>
+                <h4 style={{ textTransform: 'capitalize' }}>{user?.role || 'warga'}</h4>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="warga-panel-box accent-mint">
+          <div className="warga-section-header">
+            <h2>Ringkasan Laporan</h2>
+            <Link to="/laporan" className="warga-action-link">
+              Lihat Semua →
+            </Link>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="editorial-list-row" style={{ cursor: 'default', borderLeftColor: 'var(--yellow)' }}>
+              <div className="editorial-row-info">
+                <span>Total Laporan Dikirim</span>
+                <h4>{reports.length} Laporan</h4>
+              </div>
+            </div>
+
+            <div className="editorial-list-row" style={{ cursor: 'default', borderLeftColor: 'var(--soft-blue)' }}>
+              <div className="editorial-row-info">
+                <span>Sedang Diproses</span>
+                <h4>{processingCount} Laporan</h4>
+              </div>
+            </div>
+
+            <div className="editorial-list-row" style={{ cursor: 'default', borderLeftColor: 'var(--mint)' }}>
+              <div className="editorial-row-info">
+                <span>Selesai Ditangani</span>
+                <h4>{completedCount} Laporan</h4>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

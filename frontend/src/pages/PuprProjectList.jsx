@@ -83,99 +83,145 @@ export default function PuprProjectList() {
 
   if (loading) {
     return (
-      <div className="warga-loading">
-        <p>Memuat daftar proyek...</p>
+      <div className="skeleton-stack">
+        <div className="skeleton skeleton-header" />
+        <div className="skeleton skeleton-hero" />
       </div>
     );
   }
 
   return (
-    <div className="warga-section">
-      <div className="warga-page-header">
+    <div className="warga-dashboard-wrap">
+      <header className="warga-hero-header">
         <div>
           <h1 className="warga-page-title">Kelola Proyek Pembangunan</h1>
           <p className="warga-page-subtitle">
-            Tambah proyek baru, perbarui detail &amp; status proyek, serta catat progres lapangan.
+            Tambah proyek baru, perbarui detail &amp; status, serta catat progres lapangan.
           </p>
         </div>
-        <Link to="/pupr/proyek/buat" className="warga-btn-primary">
-          + Tambah Proyek
-        </Link>
-      </div>
-
-      <div className="warga-filter-bar">
-        <input
-          type="text"
-          className="warga-input"
-          placeholder="Cari nama proyek atau lokasi..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
-        <select
-          className="warga-select"
-          value={selectedCategory}
-          onChange={(e) => setSelectedCategory(e.target.value)}
-        >
-          <option value="">Semua Kategori</option>
-          {categories.map((cat) => (
-            <option key={cat.category_id} value={cat.category_id}>
-              {cat.category_name}
-            </option>
-          ))}
-        </select>
-        <select
-          className="warga-select"
-          value={selectedStatus}
-          onChange={(e) => setSelectedStatus(e.target.value)}
-        >
-          <option value="">Semua Status</option>
-          <option value="perencanaan">Perencanaan</option>
-          <option value="berjalan">Berjalan</option>
-          <option value="ditunda">Ditunda</option>
-          <option value="selesai">Selesai</option>
-        </select>
-      </div>
-
-      {filteredProjects.length === 0 ? (
-        <div className="warga-empty-box">
-          Tidak ada proyek yang ditemukan.
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div className="warga-count-pill">
+            <strong>{filteredProjects.length}</strong> proyek
+          </div>
+          <Link to="/pupr/proyek/buat" className="warga-btn-primary">
+            + Tambah Proyek
+          </Link>
         </div>
-      ) : (
-        <div className="warga-grid">
-          {filteredProjects.map((proj) => (
-            <div key={proj.project_id} className="warga-card">
-              <div className="warga-card-header">
-                <h3>{proj.project_name}</h3>
-                <span className={`warga-badge status-${(proj.status || '').toLowerCase()}`}>
-                  {STATUS_LABELS[proj.status] || proj.status || 'Perencanaan'}
-                </span>
-              </div>
+      </header>
 
-              <p>{proj.location || 'Lokasi tidak ditetapkan'}</p>
-              <p className="warga-meta">{proj.description || 'Tidak ada deskripsi'}</p>
+      <section className="warga-panel-box" style={{ padding: '20px 22px' }}>
+        <div
+          className="warga-filter-bar"
+          style={{
+            marginBottom: 20,
+            paddingBottom: 16,
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          }}
+        >
+          <input
+            type="text"
+            className="warga-input"
+            placeholder="Cari nama proyek atau lokasi..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          <select
+            className="warga-select"
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+          >
+            <option value="">Semua Kategori</option>
+            {categories.map((cat) => (
+              <option key={cat.category_id} value={cat.category_id}>
+                {cat.category_name}
+              </option>
+            ))}
+          </select>
+          <select
+            className="warga-select"
+            value={selectedStatus}
+            onChange={(e) => setSelectedStatus(e.target.value)}
+          >
+            <option value="">Semua Status</option>
+            <option value="perencanaan">Perencanaan</option>
+            <option value="berjalan">Berjalan</option>
+            <option value="ditunda">Ditunda</option>
+            <option value="selesai">Selesai</option>
+          </select>
+        </div>
 
-              <div>
-                <div className="warga-progress-bar">
+        {filteredProjects.length === 0 ? (
+          <div className="warga-empty-box">Tidak ada proyek yang ditemukan.</div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {filteredProjects.map((proj) => {
+              const pct = Math.round(Number(proj.actual_progress) || 0);
+              const targetPct = Math.round(Number(proj.target_progress) || 0);
+
+              return (
+                <article
+                  key={proj.project_id}
+                  className="report-feed-item"
+                  onClick={() => navigate(`/pupr/proyek/${proj.project_id}`)}
+                  style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '16px 18px' }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+                    <div>
+                      <h3 style={{ fontSize: '1.05rem', color: 'var(--off-white)', marginBottom: 4 }}>
+                        {proj.project_name}
+                      </h3>
+                      <p style={{ fontSize: '0.84rem', color: 'var(--soft-blue)' }}>
+                        {proj.category_name || 'Umum'} · {proj.location || 'Lokasi tidak ditetapkan'}
+                      </p>
+                    </div>
+                    <span className={`warga-badge status-${(proj.status || '').toLowerCase()}`}>
+                      {STATUS_LABELS[proj.status] || proj.status || 'Perencanaan'}
+                    </span>
+                  </div>
+
+                  {proj.description && (
+                    <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                      {proj.description}
+                    </p>
+                  )}
+
                   <div
-                    className="warga-progress-fill"
-                    style={{ width: `${Number(proj.actual_progress) || 0}%` }}
-                  />
-                </div>
-                <span className="warga-progress-text">
-                  Aktual: {Number(proj.actual_progress) || 0}% / Target: {Number(proj.target_progress) || 0}%
-                </span>
-              </div>
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-end',
+                      justifyContent: 'space-between',
+                      gap: 18,
+                      flexWrap: 'wrap',
+                      marginTop: 2,
+                    }}
+                  >
+                    <div style={{ flex: 1, minWidth: 200 }}>
+                      <div className="progress-meta-row">
+                        <span>Progres Aktual (Target {targetPct}%)</span>
+                        <strong>{pct}%</strong>
+                      </div>
+                      <div className="warga-progress-bar compact">
+                        <div className="warga-progress-fill" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
 
-              <div className="warga-card-footer">
-                <span className="warga-meta">{proj.category_name || 'Umum'}</span>
-                <Link to={`/pupr/proyek/${proj.project_id}`} className="warga-action-link">
-                  Kelola Proyek →
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+                    <button
+                      type="button"
+                      className="warga-btn-outline"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/pupr/proyek/${proj.project_id}`);
+                      }}
+                    >
+                      Kelola Proyek →
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

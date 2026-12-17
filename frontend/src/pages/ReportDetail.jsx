@@ -7,6 +7,7 @@ export default function ReportDetail() {
   const { id } = useParams();
   const [report, setReport] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
@@ -20,11 +21,18 @@ export default function ReportDetail() {
         return;
       }
 
+      if (!id || id === 'undefined' || id === 'null') {
+        setErrorMsg('ID laporan tidak valid pada URL.');
+        setLoading(false);
+        return;
+      }
+
       try {
         const reportRes = await axios.get(`/api/reports/${id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        if (!cancelled) setReport(reportRes.data?.data || null);
+        const data = reportRes.data?.data || reportRes.data || null;
+        if (!cancelled) setReport(data);
 
         try {
           const messagesRes = await axios.get(`/api/reports/${id}/messages`, {
@@ -34,11 +42,16 @@ export default function ReportDetail() {
             setMessages(Array.isArray(messagesRes.data?.data) ? messagesRes.data.data : []);
           }
         } catch {
-          // Optional messages fallback
+          // Abaikan jika endpoint pesan belum tersedia / kosong
         }
       } catch (err) {
         console.error('Fetch report detail error:', err.response?.data || err.message);
-        if (!cancelled) navigate('/laporan', { replace: true });
+        if (!cancelled) {
+          setErrorMsg(
+            err.response?.data?.message ||
+              `Gagal memuat detail laporan (ID: ${id}).`
+          );
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -52,94 +65,131 @@ export default function ReportDetail() {
 
   if (loading) {
     return (
-      <div className="warga-loading">
-        <p>Memuat detail laporan...</p>
+      <div className="skeleton-stack">
+        <div className="skeleton skeleton-header" />
+        <div className="skeleton skeleton-hero" />
       </div>
     );
   }
 
-  if (!report) {
+  if (errorMsg || !report) {
     return (
       <div className="warga-section">
-        <div className="warga-alert-error">Laporan tidak ditemukan</div>
-        <Link to="/laporan" className="warga-action-link">
-          ← Kembali ke Daftar Laporan
-        </Link>
+        <div style={{ marginBottom: 14 }}>
+          <Link to="/laporan" className="warga-action-link">
+            ← Kembali ke Laporan Saya
+          </Link>
+        </div>
+        <div className="warga-alert-error">
+          {errorMsg || 'Laporan tidak ditemukan.'}
+        </div>
       </div>
     );
   }
+
+  const photoSrc = report.photoUrl || report.photo_url || report.photo || report.image;
+  const reportType =
+    report.infrastructure_type || report.infrastructureType || report.type || 'Kerusakan';
+  const createdDate = report.createdAt || report.created_at || 'Baru saja';
 
   return (
     <div className="warga-section">
-      <div style={{ marginBottom: 16 }}>
+      <div style={{ marginBottom: 12 }}>
         <Link to="/laporan" className="warga-action-link">
           ← Kembali ke Laporan Saya
         </Link>
       </div>
 
-      <div className="warga-page-header">
+      <header className="warga-hero-header">
         <div>
+          <span className="warga-eyebrow">Detail Laporan #{report.id || id}</span>
           <h1 className="warga-page-title">{report.title || 'Laporan Tanpa Judul'}</h1>
-          <p className="warga-page-subtitle">{report.location || 'Lokasi tidak ditetapkan'}</p>
+          <p className="warga-page-subtitle">
+            {report.location || 'Lokasi tidak ditetapkan'}
+          </p>
         </div>
         <span className={`warga-badge status-${(report.status || '').toLowerCase()}`}>
           {report.status || 'pending'}
         </span>
-      </div>
+      </header>
 
-      {/* Report Info */}
-      <div className="warga-profile-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
-          <span className="warga-report-card-type">{report.type || 'Kerusakan'}</span>
-          <span className="warga-meta">{report.createdAt || 'Tidak diketahui'}</span>
-        </div>
-        <p>{report.description || 'Tidak ada deskripsi'}</p>
-      </div>
+      <div className="warga-split-grid">
+        {/* Kiri: Info & Foto */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <section className="profile-identity-block" style={{ display: 'block', marginBottom: 0 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+              <span className="report-type-tag">{reportType}</span>
+              <span className="warga-meta">{createdDate}</span>
+            </div>
+            <h3 style={{ fontSize: '1rem', marginBottom: 8 }}>Deskripsi Kerusakan</h3>
+            <p style={{ fontSize: '.92rem', color: 'var(--text-muted)' }}>
+              {report.description || 'Tidak ada deskripsi.'}
+            </p>
+          </section>
 
-      {/* Photo Evidence */}
-      {(report.photoUrl || report.photo_url) && (
-        <div className="warga-profile-card">
-          <h2>Foto Bukti Kerusakan</h2>
-          <img
-            src={report.photoUrl || report.photo_url}
-            alt="Bukti kerusakan"
-            style={{ width: '100%', maxHeight: '420px', objectFit: 'cover', borderRadius: '12px', marginTop: 12 }}
-          />
-        </div>
-      )}
-
-      {/* Messages / Comments Section */}
-      <section className="warga-profile-card" style={{ marginBottom: 0 }}>
-        <h2>Tanggapan &amp; Komunikasi</h2>
-        {messages.length === 0 ? (
-          <p className="warga-meta">Belum ada tanggapan dari Dinas PUPR.</p>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 14 }}>
-            {messages.map((msg, idx) => (
-              <div
-                key={idx}
+          {photoSrc && (
+            <section className="profile-identity-block" style={{ display: 'block', marginBottom: 0 }}>
+              <h3 style={{ fontSize: '1rem', marginBottom: 12 }}>Foto Bukti Kerusakan</h3>
+              <img
+                src={photoSrc}
+                alt="Bukti kerusakan"
                 style={{
-                  background: msg.sender === 'pupr' ? 'rgba(255,200,50,.08)' : 'rgba(255,255,255,.06)',
-                  borderRadius: '12px',
-                  padding: '14px 16px',
-                  borderLeft: `4px solid ${msg.sender === 'pupr' ? '#ffc832' : '#e6527b'}`,
+                  width: '100%',
+                  maxHeight: 380,
+                  objectFit: 'cover',
+                  borderRadius: 12,
+                  border: '1px solid var(--border)',
                 }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <span style={{ fontWeight: 700, color: 'var(--off-white)', fontSize: '.9rem' }}>
-                    {msg.sender === 'pupr' ? 'Petugas PUPR' : 'Warga'}
-                  </span>
-                  <span className="warga-meta">{msg.createdAt || 'Baru'}</span>
+              />
+            </section>
+          )}
+        </div>
+
+        {/* Kanan: Tanggapan PUPR */}
+        <aside className="profile-identity-block" style={{ display: 'block', marginBottom: 0 }}>
+          <h3 style={{ fontSize: '1rem', marginBottom: 12 }}>Tanggapan &amp; Komunikasi</h3>
+          {messages.length === 0 ? (
+            <p className="warga-meta">Belum ada tanggapan dari Dinas PUPR.</p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {messages.map((msg, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    background:
+                      msg.sender === 'pupr'
+                        ? 'rgba(255,200,50,.08)'
+                        : 'rgba(255,255,255,.05)',
+                    borderRadius: 10,
+                    padding: '12px 14px',
+                    borderLeft: `3px solid ${
+                      msg.sender === 'pupr' ? '#ffc832' : '#e6527b'
+                    }`,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBottom: 4,
+                    }}
+                  >
+                    <strong style={{ fontSize: '.85rem', color: 'var(--off-white)' }}>
+                      {msg.sender === 'pupr' ? 'Petugas PUPR' : 'Warga'}
+                    </strong>
+                    <span className="warga-meta">{msg.createdAt || msg.created_at || 'Baru'}</span>
+                  </div>
+                  <p style={{ fontSize: '.86rem' }}>{msg.message || 'Tidak ada pesan'}</p>
+                  {msg.response && (
+                    <p className="warga-meta" style={{ marginTop: 4 }}>{msg.response}</p>
+                  )}
                 </div>
-                <p style={{ fontSize: '.9rem' }}>{msg.message || 'Tidak ada pesan'}</p>
-                {msg.response && (
-                  <p className="warga-meta" style={{ marginTop: 6 }}>{msg.response}</p>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+              ))}
+            </div>
+          )}
+        </aside>
+      </div>
     </div>
   );
 }

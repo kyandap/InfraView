@@ -16,7 +16,6 @@ const STATUS_LABELS = {
 
 export default function DashboardPupr() {
   const [user, setUser] = useState(null);
-  const [stats, setStats] = useState(null);
   const [projects, setProjects] = useState([]);
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,6 +32,13 @@ export default function DashboardPupr() {
       }
 
       try {
+        const storedUser = JSON.parse(localStorage.getItem('infraview_user') || 'null');
+        if (storedUser && !cancelled) setUser(storedUser);
+      } catch {
+        // abaikan jika JSON rusak
+      }
+
+      try {
         const verifyRes = await axios.get('/api/auth/verify', {
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -42,25 +48,17 @@ export default function DashboardPupr() {
           return;
         }
 
-        let storedUser = {};
-        try {
-          storedUser = JSON.parse(localStorage.getItem('infraview_user') || '{}');
-        } catch {
-          storedUser = {};
+        if (!cancelled && verifiedUser) {
+          setUser((prev) => ({ ...(prev || {}), ...verifiedUser }));
         }
 
-        if (!cancelled) setUser({ ...storedUser, ...verifiedUser });
-
-        const [dashRes, projectsRes, reportsRes] = await Promise.allSettled([
-          axios.get('/api/dashboard', { headers: { Authorization: `Bearer ${token}` } }),
-          axios.get('/api/projects', { headers: { Authorization: `Bearer ${token}` } }),
-          axios.get('/api/reports', { headers: { Authorization: `Bearer ${token}` } }),
+        const headers = { Authorization: `Bearer ${token}` };
+        const [projectsRes, reportsRes] = await Promise.allSettled([
+          axios.get('/api/projects', { headers }),
+          axios.get('/api/reports', { headers }),
         ]);
 
         if (!cancelled) {
-          if (dashRes.status === 'fulfilled') {
-            setStats(dashRes.value.data?.data || null);
-          }
           setProjects(
             projectsRes.status === 'fulfilled' && Array.isArray(projectsRes.value.data?.data)
               ? projectsRes.value.data.data
@@ -85,154 +83,155 @@ export default function DashboardPupr() {
     };
   }, [navigate]);
 
+  const formatLabel = (text) => {
+    if (!text) return '-';
+    if (STATUS_LABELS[text]) return STATUS_LABELS[text];
+    return String(text)
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+  };
+
+  const formatDate = (dateStr) => {
+    if (!dateStr) return 'Baru saja';
+    const d = new Date(dateStr);
+    if (Number.isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
+
   if (loading) {
     return (
-      <div className="warga-loading">
-        <p>Memuat dashboard Dinas PUPR...</p>
+      <div className="skeleton-stack">
+        <div className="skeleton skeleton-header" />
+        <div className="warga-split-grid">
+          <div className="skeleton skeleton-hero" />
+          <div className="skeleton skeleton-feed" />
+        </div>
       </div>
     );
   }
 
-  const activeProjectsCount =
-    stats?.projects?.ongoing_projects ??
-    projects.filter((p) => p.status === 'berjalan').length;
-
-  const pendingReportsCount =
-    stats?.reports?.pending_reports ??
-    reports.filter((r) => r.status === 'menunggu_verifikasi').length;
-
-  const totalReportsCount = stats?.reports?.total_reports ?? reports.length;
-
-  const avgProgress =
-    stats?.projects?.average_progress !== undefined
-      ? Math.round(Number(stats.projects.average_progress))
-      : projects.length > 0
-        ? Math.round(projects.reduce((sum, p) => sum + (Number(p.actual_progress) || 0), 0) / projects.length)
-        : 0;
+  const displayName =
+    user?.name ||
+    user?.full_name ||
+    user?.fullName ||
+    user?.nama ||
+    user?.username ||
+    user?.email?.split('@')[0] ||
+    'Petugas PUPR';
 
   return (
-    <div className="warga-dashboard">
-      <div className="warga-page-header">
+    <div className="warga-dashboard-wrap">
+      {/* Header */}
+      <header className="warga-hero-header">
         <div>
-          <h1 className="warga-page-title">
-            Selamat Datang, {user?.name || 'Petugas PUPR'}!
-          </h1>
+          <span className="warga-eyebrow">Panel Kendali Dinas PUPR</span>
+          <h1 className="warga-page-title">Halo, {displayName}!</h1>
           <p className="warga-page-subtitle">
-            Panel kendali Dinas PUPR untuk memperbarui progres proyek infrastruktur dan menindaklanjuti laporan warga.
+            Kelola progres proyek infrastruktur dan tindak lanjuti laporan masuk dari warga.
           </p>
         </div>
         <Link to="/pupr/proyek/buat" className="warga-btn-primary">
           + Tambah Proyek
         </Link>
-      </div>
+      </header>
 
-      <div className="warga-stats">
-        <div className="warga-stat-card">
-          <div className="stat-value">{activeProjectsCount}</div>
-          <div className="stat-label">Proyek Berjalan</div>
-        </div>
-        <div className="warga-stat-card">
-          <div className="stat-value">{pendingReportsCount}</div>
-          <div className="stat-label">Menunggu Verifikasi</div>
-        </div>
-        <div className="warga-stat-card">
-          <div className="stat-value">{totalReportsCount}</div>
-          <div className="stat-label">Total Laporan Warga</div>
-        </div>
-        <div className="warga-stat-card">
-          <div className="stat-value">{avgProgress}%</div>
-          <div className="stat-label">Rata-rata Progres</div>
-        </div>
-      </div>
-
-      {/* Daftar Proyek yang Dikelola */}
-      <section className="warga-section" style={{ marginBottom: 0 }}>
-        <div className="warga-section-header">
-          <h2>Proyek Infrastruktur Terkini</h2>
-          <Link to="/pupr/proyek" className="warga-action-link">
-            Kelola Semua Proyek →
-          </Link>
-        </div>
-
-        {projects.length === 0 ? (
-          <div className="warga-empty-box">
-            Belum ada proyek yang terdaftar. Klik &ldquo;Tambah Proyek&rdquo; untuk memulai.
+      {/* Grid Utama */}
+      <div className="warga-split-grid">
+        {/* Kiri: Proyek Infrastruktur Terkini */}
+        <section className="warga-panel-box">
+          <div className="warga-section-header">
+            <h2>Proyek Infrastruktur Terkini</h2>
+            <Link to="/pupr/proyek" className="warga-action-link">
+              Kelola Semua →
+            </Link>
           </div>
-        ) : (
-          <div className="warga-grid">
-            {projects.slice(0, 6).map((proj) => (
-              <div key={proj.project_id} className="warga-card">
-                <div className="warga-card-header">
-                  <h3>{proj.project_name}</h3>
-                  <span className={`warga-badge status-${(proj.status || '').toLowerCase()}`}>
-                    {STATUS_LABELS[proj.status] || proj.status || 'Perencanaan'}
-                  </span>
-                </div>
-                <p>{proj.location || 'Lokasi tidak ditetapkan'}</p>
-                <div>
-                  <div className="warga-progress-bar">
-                    <div
-                      className="warga-progress-fill"
-                      style={{ width: `${Number(proj.actual_progress) || 0}%` }}
-                    />
+
+          {projects.length === 0 ? (
+            <div className="warga-empty-box">
+              Belum ada proyek yang terdaftar. Klik &ldquo;+ Tambah Proyek&rdquo; untuk memulai.
+            </div>
+          ) : (
+            <div>
+              {projects.slice(0, 6).map((proj) => {
+                const pct = Math.round(Number(proj.actual_progress) || 0);
+                const targetPct = Math.round(Number(proj.target_progress) || 0);
+
+                return (
+                  <div
+                    key={proj.project_id}
+                    className="editorial-list-row"
+                    onClick={() => navigate(`/pupr/proyek/${proj.project_id}`)}
+                  >
+                    <div className="editorial-row-info" style={{ flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
+                        <h4>{proj.project_name || 'Proyek Tanpa Nama'}</h4>
+                        <span className={`warga-badge status-${(proj.status || '').toLowerCase()}`}>
+                          {formatLabel(proj.status || 'perencanaan')}
+                        </span>
+                      </div>
+                      <span>
+                        {proj.category_name || 'Infrastruktur'} · {proj.location || 'Lokasi belum ditetapkan'}
+                        {targetPct > 0 ? ` · Target ${targetPct}%` : ''}
+                      </span>
+                    </div>
+
+                    <div className="editorial-row-progress">
+                      <div className="warga-progress-bar compact" style={{ flex: 1 }}>
+                        <div className="warga-progress-fill" style={{ width: `${pct}%` }} />
+                      </div>
+                      <strong>{pct}%</strong>
+                    </div>
                   </div>
-                  <span className="warga-progress-text">
-                    {Number(proj.actual_progress) || 0}% selesai (Target: {Number(proj.target_progress) || 0}%)
-                  </span>
-                </div>
-                <div className="warga-card-footer">
-                  <span className="warga-meta">{proj.category_name || 'Infrastruktur'}</span>
-                  <Link to={`/pupr/proyek/${proj.project_id}`} className="warga-action-link">
-                    Kelola &amp; Progres →
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
-      {/* Laporan Warga Masuk */}
-      <section className="warga-section" style={{ marginBottom: 0 }}>
-        <div className="warga-section-header">
-          <h2>Laporan Warga Terbaru</h2>
-          <Link to="/pupr/laporan" className="warga-action-link">
-            Semua Laporan Masuk →
-          </Link>
-        </div>
-
-        {reports.length === 0 ? (
-          <div className="warga-empty-box">
-            Belum ada laporan kerusakan yang masuk dari warga.
+        {/* Kanan: Laporan Warga Terbaru */}
+        <section className="warga-panel-box">
+          <div className="warga-section-header">
+            <h2>Laporan Warga Terbaru</h2>
+            <Link to="/pupr/laporan" className="warga-action-link">
+              Lihat Semua →
+            </Link>
           </div>
-        ) : (
-          <div className="warga-grid">
-            {reports.slice(0, 6).map((report) => (
-              <div key={report.report_id} className="warga-report-card">
-                <div>
-                  <div className="warga-card-header" style={{ marginBottom: 8 }}>
-                    <h3 className="warga-report-card-title">{report.title || 'Laporan Tanpa Judul'}</h3>
+
+          {reports.length === 0 ? (
+            <div className="warga-empty-box">
+              Belum ada laporan kerusakan yang masuk dari warga.
+            </div>
+          ) : (
+            <div className="report-feed">
+              {reports.slice(0, 6).map((report) => (
+                <div
+                  key={report.report_id}
+                  className="report-feed-item"
+                  onClick={() => navigate(`/pupr/laporan/${report.report_id}`)}
+                >
+                  <div className="report-feed-top">
+                    <h4>{report.title || 'Laporan Tanpa Judul'}</h4>
                     <span className={`warga-badge status-${(report.status || '').toLowerCase()}`}>
-                      {STATUS_LABELS[report.status] || report.status || 'Menunggu Verifikasi'}
+                      {formatLabel(report.status || 'menunggu_verifikasi')}
                     </span>
                   </div>
-                  <p className="warga-report-card-type">{report.infrastructure_type || 'Infrastruktur'}</p>
-                  <p className="warga-report-card-date" style={{ marginTop: 4 }}>
-                    Pelapor: {report.reporter_name || 'Warga'} •{' '}
-                    {report.created_at ? new Date(report.created_at).toLocaleDateString('id-ID') : 'Baru saja'}
+                  <p className="report-feed-meta">
+                    {formatLabel(report.infrastructure_type || 'Infrastruktur')} ·{' '}
+                    {report.location || 'Lokasi belum diisi'}
                   </p>
+                  <span className="report-feed-date">
+                    Pelapor: {report.reporter_name || 'Warga'} · {formatDate(report.created_at)}
+                  </span>
                 </div>
-                <div className="warga-card-footer">
-                  <span className="warga-meta">{report.location || 'Lokasi belum diisi'}</span>
-                  <Link to={`/pupr/laporan/${report.report_id}`} className="warga-action-link">
-                    Tindak Lanjuti →
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

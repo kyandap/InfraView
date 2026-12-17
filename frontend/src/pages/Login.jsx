@@ -104,12 +104,27 @@ export default function LoginPage() {
           </div>
 
           <div className="login-city-scape">
-            <div className="city-buildings">
-              <div className="building b1" />
-              <div className="building b2" />
-              <div className="building b3" />
-              <div className="building b4" />
-              <div className="building b5" />
+            <div className="city-scroll-track">
+              <div className="city-buildings">
+                <div className="building b1" />
+                <div className="building b2" />
+                <div className="building b3" />
+                <div className="building b4" />
+                <div className="building b5" />
+                <div className="building b2" />
+                <div className="building b4" />
+                <div className="building b1" />
+              </div>
+              <div className="city-buildings">
+                <div className="building b1" />
+                <div className="building b2" />
+                <div className="building b3" />
+                <div className="building b4" />
+                <div className="building b5" />
+                <div className="building b2" />
+                <div className="building b4" />
+                <div className="building b1" />
+              </div>
             </div>
             <div className="construction-crane">
               <div className="crane-arm" />
@@ -120,7 +135,7 @@ export default function LoginPage() {
 
           <div className="login-sidewalk">
             <div className="mascot-container">
-              <img src="/images/mascot.png" alt="" />
+              <img src="/images/mascot.png" alt="Maskot InfraView" />
               <div className="mascot-shadow" />
             </div>
             <div className="road">
@@ -137,7 +152,7 @@ export default function LoginPage() {
             </Link>
 
             <div className="login-brand">
-              <div className="login-logo-mark">IV</div>
+              <img src="/images/logo.png" alt="InfraView Logo" className="login-logo-img" />
               <h2>Welcome Back!</h2>
               <p className="login-subtitle">Masuk ke akun InfraView kamu</p>
             </div>

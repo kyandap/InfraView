@@ -69,7 +69,7 @@ export default function PuprSidebar({ isOpen = false, onClose = () => {} }) {
       {isOpen && <div className="sidebar-backdrop" onClick={onClose} aria-hidden="true" />}
       <nav className={`warga-sidebar ${isOpen ? 'open' : ''}`} aria-label="Menu Dinas PUPR">
         <div className="sidebar-brand">
-          <Link to="/" className="sidebar-brand-link" onClick={onClose}>
+          <Link to="/dashboard/pupr" className="sidebar-brand-link" onClick={onClose}>
             <div className="sidebar-brand-mark">
               <img
                 src="/images/logo.png"

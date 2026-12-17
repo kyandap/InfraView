@@ -69,13 +69,14 @@ export default function WargaSidebar({ isOpen = false, onClose = () => {} }) {
       {isOpen && <div className="sidebar-backdrop" onClick={onClose} aria-hidden="true" />}
       <nav className={`warga-sidebar ${isOpen ? 'open' : ''}`} aria-label="Menu Warga">
         <div className="sidebar-brand">
-          <Link to="/" className="sidebar-brand-link" onClick={onClose}>
-          <div className="sidebar-brand-mark">
-            <img
+          <Link to="/dashboard/warga" className="sidebar-brand-link" onClick={onClose}>
+            <div className="sidebar-brand-mark">
+              <img
                 src="/images/logo.png"
                 alt="Logo InfraView"
-                style={{ width: '100%', height: '100%', objectFit: 'contain' }}/>
-          </div>
+                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+              />
+            </div>
             <div className="sidebar-brand-text">
               <span>Infra<b>View</b></span>
               <small>Portal Warga</small>

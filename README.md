@@ -1,8 +1,21 @@
-# InfraView: Platform Pemantauan Infrastruktur dan Transparansi Publik
+# InfraView — Platform Pemantauan Infrastruktur dan Transparansi Publik
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB](https://img.shields.io/badge/React-20232A?style=for-the-badge\&logo=react\&logoColor=61DAFB)" />   \<img src="[https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge\&logo=vite\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge\&logo=javascript\&logoColor=black)" />   \<img src="[https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge\&logo=html5\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge\&logo=css3\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white](https://img.shields.io/badge/Node.js-339933?style=for-the-badge\&logo=nodedotjs\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white](https://img.shields.io/badge/Express.js-000000?style=for-the-badge\&logo=express\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge\&logo=postgresql\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white](https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge\&logo=cloudinary\&logoColor=white)" />   \<img src="[https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white](https://img.shields.io/badge/Vercel-000000?style=for-the-badge\&logo=vercel\&logoColor=white)" /> \</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" />
+  <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" />
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" />
+  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" />
+  <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" />
+  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" />
+  <img src="https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" />
+  <img src="https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white" />
+  <img src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" />
+</p>
 
-\<p align="center">   \*\*Platform Pemantauan Proyek Infrastruktur dan Transparansi Publik\*\* \</p>
+<p align="center">
+  <strong>Platform Pemantauan Proyek Infrastruktur dan Transparansi Publik</strong>
+</p>
 
 ## Tentang InfraView
 
@@ -16,9 +29,8 @@ InfraView menghubungkan dua peran utama, yaitu **Warga** dan **PUPR**, sehingga 
 
 Aplikasi InfraView dapat diakses melalui tautan berikut:
 
-**Website:** [https://infraview123.vercel.app/](https://infraview123.vercel.app/)
-
-**Repository GitHub:** [https://github.com/kyandap/InfraView](https://github.com/kyandap/InfraView)
+- **Website:** https://infraview123.vercel.app/
+- **Repository GitHub:** https://github.com/kyandap/InfraView
 
 ## Kompetisi
 
@@ -46,23 +58,23 @@ Proyek ini dikembangkan untuk mengikuti:
 
 ## Teknologi yang Digunakan
 
-| Teknologi        | Kegunaan                               |
-| ---------------- | -------------------------------------- |
-| React.js         | Membangun antarmuka aplikasi           |
-| Vite             | Mendukung proses pengembangan frontend |
-| HTML5            | Menyusun struktur halaman              |
-| CSS3             | Mengatur tampilan dan desain aplikasi  |
-| JavaScript       | Menangani logika aplikasi              |
-| Node.js          | Menjalankan sisi backend               |
-| Express.js       | Membangun layanan REST API             |
-| PostgreSQL       | Mengelola penyimpanan basis data       |
-| JWT              | Mengelola autentikasi pengguna         |
-| Bcrypt           | Melakukan enkripsi hash kata sandi     |
-| Multer           | Menangani proses unggah berkas         |
-| Cloudinary       | Menyimpan foto dan video               |
-| Axios            | Menghubungkan frontend dengan backend  |
-| React Router DOM | Mengatur navigasi antarhalaman         |
-| Vercel           | Melakukan deployment aplikasi          |
+| Teknologi | Kegunaan |
+|---|---|
+| React.js | Membangun antarmuka aplikasi |
+| Vite | Mendukung proses pengembangan frontend |
+| HTML5 | Menyusun struktur halaman |
+| CSS3 | Mengatur tampilan dan desain aplikasi |
+| JavaScript | Menangani logika aplikasi |
+| Node.js | Menjalankan sisi backend |
+| Express.js | Membangun layanan REST API |
+| PostgreSQL | Mengelola penyimpanan basis data |
+| JWT | Mengelola autentikasi pengguna |
+| Bcrypt | Melakukan hash kata sandi |
+| Multer | Menangani proses unggah berkas |
+| Cloudinary | Menyimpan foto dan video |
+| Axios | Menghubungkan frontend dengan backend |
+| React Router DOM | Mengatur navigasi antarhalaman |
+| Vercel | Melakukan deployment aplikasi |
 
 ## Arsitektur Sistem
 
@@ -88,10 +100,10 @@ InfraView menggunakan arsitektur client-server yang terdiri dari frontend, backe
 
 ## Hak Akses Pengguna
 
-| Pengguna | Hak Akses                                                                                                                  |
-| -------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Warga    | Melihat informasi proyek, memantau progres pembangunan, melihat dokumentasi, dan mengirim laporan kerusakan infrastruktur. |
-| PUPR     | Mengelola proyek, memperbarui progres pembangunan, mengunggah dokumentasi, dan menangani laporan warga.                    |
+| Pengguna | Hak Akses |
+|---|---|
+| Warga | Melihat informasi proyek, memantau progres pembangunan, melihat dokumentasi, dan mengirim laporan kerusakan infrastruktur. |
+| PUPR | Mengelola proyek, memperbarui progres pembangunan, mengunggah dokumentasi, dan menangani laporan warga. |
 
 ## Struktur Proyek
 
@@ -141,6 +153,6 @@ Beberapa pengembangan yang dapat dilakukan untuk meningkatkan kemampuan InfraVie
 
 ---
 
-\<p align="center">
-&#x20; \*\*InfraView — Membangun Transparansi, Menghubungkan Masyarakat.\*\*
-\</p>
+<p align="center">
+  <strong>InfraView — Membangun Transparansi, Menghubungkan Masyarakat.</strong>
+</p>

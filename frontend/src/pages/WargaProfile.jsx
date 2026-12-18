@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import API from '../services/api';
 import '../styles/global.css';
 
 export default function WargaProfile() {
@@ -30,8 +30,8 @@ export default function WargaProfile() {
       const headers = { Authorization: `Bearer ${token}` };
 
       const [verifyRes, reportsRes] = await Promise.allSettled([
-        axios.get('/api/auth/verify', { headers }),
-        axios.get('/api/reports', { headers }),
+        API.get('/api/auth/verify', { headers }),
+        API.get('/api/reports', { headers }),
       ]);
 
       if (cancelled) return;

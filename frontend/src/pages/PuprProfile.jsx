@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import API from '../services/api';
 import '../styles/global.css';
 
 export default function PuprProfile() {
@@ -26,17 +26,19 @@ export default function PuprProfile() {
       }
 
       try {
-        const res = await axios.get('/api/auth/verify', {
+        const res = await API.get('/api/auth/verify', {
           headers: { Authorization: `Bearer ${token}` },
         });
-        const verifiedUser = res.data?.user;
-        if (verifiedUser?.role !== 'pupr') {
+        const verifiedUser = res.data?.user || res.data?.data?.user;
+        const verifiedRole = String(verifiedUser?.role || '').toLowerCase().trim();
+
+        if (verifiedRole !== 'pupr') {
           navigate('/', { replace: true });
           return;
         }
 
         if (!cancelled && verifiedUser) {
-          setUser((prev) => ({ ...(prev || {}), ...verifiedUser }));
+          setUser((prev) => ({ ...(prev || {}), ...verifiedUser, role: verifiedRole }));
         }
       } catch (err) {
         console.error('Fetch PUPR profile error:', err.response?.data || err.message);

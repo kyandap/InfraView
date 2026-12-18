@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
+import API from '../services/api';
 import '../styles/global.css';
 
 const STATUS_LABELS = {
@@ -62,9 +62,9 @@ export default function PuprProjectDetail() {
 
     try {
       const [projRes, progRes, catRes] = await Promise.allSettled([
-        axios.get(`/api/projects/${id}`, { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get(`/api/projects/${id}/progress`, { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get('/api/categories'),
+        API.get(`/api/projects/${id}`, { headers: { Authorization: `Bearer ${token}` } }),
+        API.get(`/api/projects/${id}/progress`, { headers: { Authorization: `Bearer ${token}` } }),
+        API.get('/api/categories'),
       ]);
 
       if (projRes.status !== 'fulfilled' || !projRes.value.data?.data) {
@@ -123,7 +123,7 @@ export default function PuprProjectDetail() {
       const formData = new FormData();
       formData.append('file', file);
 
-      const res = await axios.post('/api/uploads', formData, {
+      const res = await API.post('/api/uploads', formData, {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'multipart/form-data',
@@ -173,7 +173,7 @@ export default function PuprProjectDetail() {
     try {
       const percentage = Math.min(100, Math.max(0, Number(progressPercentage) || 0));
 
-      await axios.post(
+      await API.post(
         `/api/projects/${id}/progress`,
         {
           progress_percentage: percentage,
@@ -213,7 +213,7 @@ export default function PuprProjectDetail() {
 
     setSavingProject(true);
     try {
-      await axios.put(
+      await API.put(
         `/api/projects/${id}`,
         {
           project_name: editData.project_name.trim(),
@@ -255,7 +255,7 @@ export default function PuprProjectDetail() {
 
     setDeletingProject(true);
     try {
-      await axios.delete(`/api/projects/${id}`, {
+      await API.delete(`/api/projects/${id}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       navigate('/pupr/proyek', { replace: true });

@@ -1,8 +1,17 @@
-
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import API from '../services/api';
 import '../styles/global.css';
+
+const FALLBACK_BACKEND_ORIGIN = 'https://infraview-production-9b9382e4.up.railway.app';
+
+const getBackendOrigin = () => {
+  const base =
+    API.defaults?.baseURL ||
+    import.meta.env.VITE_API_URL ||
+    FALLBACK_BACKEND_ORIGIN;
+  return String(base).replace(/\/+$/, '');
+};
 
 const resolveImageUrl = (raw) => {
   if (!raw) return '';
@@ -17,14 +26,15 @@ const resolveImageUrl = (raw) => {
     return url;
   }
 
-  return url.startsWith('/') ? url : `/${url}`;
+  const origin = getBackendOrigin();
+  return url.startsWith('/') ? `${origin}${url}` : `${origin}/${url}`;
 };
 
 export default function ProjectDetail() {
   const { id } = useParams();
 
   const [project, setProject] = useState(null);
-  const [progressData, setProgressData] = useState(null);
+  const [progressList, setProgressList] = useState([]);
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -77,7 +87,7 @@ export default function ProjectDetail() {
           console.error(
             'Gagal mengambil detail proyek:',
             projRes.reason?.response?.data ||
-            projRes.reason?.message
+              projRes.reason?.message
           );
 
           if (!cancelled) {
@@ -92,24 +102,24 @@ export default function ProjectDetail() {
             progRes.value.data ||
             [];
 
-          const progressList = Array.isArray(rawProg)
+          const list = Array.isArray(rawProg)
             ? rawProg
             : rawProg
               ? [rawProg]
               : [];
 
           if (!cancelled) {
-            setProgressData(progressList[0] || null);
+            setProgressList(list);
           }
         } else {
           console.error(
             'Gagal mengambil data progres:',
             progRes.reason?.response?.data ||
-            progRes.reason?.message
+              progRes.reason?.message
           );
 
           if (!cancelled) {
-            setProgressData(null);
+            setProgressList([]);
           }
         }
       } catch (err) {
@@ -121,7 +131,7 @@ export default function ProjectDetail() {
         if (!cancelled) {
           setErrorMsg(
             err.response?.data?.message ||
-            'Terjadi kesalahan saat memuat proyek.'
+              'Terjadi kesalahan saat memuat proyek.'
           );
         }
       } finally {
@@ -142,7 +152,7 @@ export default function ProjectDetail() {
     if (!text) return '-';
 
     return String(text)
-      .replace(/\_/g, ' ')
+      .replace(/_/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase());
   };
 
@@ -197,6 +207,8 @@ export default function ProjectDetail() {
     );
   }
 
+  const progressData = progressList[0] || null;
+
   const projectId =
     project.id ??
     project.project_id ??
@@ -212,9 +224,9 @@ export default function ProjectDetail() {
 
   const category = formatLabel(
     project.category ||
-    project.infrastructure_type ||
-    project.category_name ||
-    'Infrastruktur'
+      project.infrastructure_type ||
+      project.category_name ||
+      'Infrastruktur'
   );
 
   const status = project.status || 'Berjalan';
@@ -227,19 +239,19 @@ export default function ProjectDetail() {
   const pct = Math.round(
     Number(
       progressData?.progress_percentage ??
-      progressData?.actual_progress ??
-      progressData?.progress ??
-      project.actual_progress ??
-      project.progress ??
-      0
+        progressData?.actual_progress ??
+        progressData?.progress ??
+        project.actual_progress ??
+        project.progress ??
+        0
     )
   );
 
   const targetPct = Math.round(
     Number(
       project.target_progress ??
-      progressData?.target_progress ??
-      100
+        progressData?.target_progress ??
+        100
     )
   );
 
@@ -253,19 +265,28 @@ export default function ProjectDetail() {
     project.end_date || project.endDate
   );
 
-  const imageMedia = progressData?.media?.find(
-    (item) =>
-      item.media_type === 'image' &&
-      item.media_url
-  );
+  const imageMedia = progressList
+    .flatMap((p) => p.media || [])
+    .find(
+      (item) =>
+        item &&
+        String(item.media_type || '').toLowerCase() === 'image' &&
+        item.media_url
+    );
 
   const imgUrl = resolveImageUrl(
     imageMedia?.media_url ||
-    project.image ||
-    project.photo ||
-    project.photo_url ||
-    project.thumbnail
+      project.image ||
+      project.photo ||
+      project.photo_url ||
+      project.thumbnail
   );
+
+  const hasCoordinates =
+    project.latitude != null &&
+    project.longitude != null &&
+    project.latitude !== '' &&
+    project.longitude !== '';
 
   return (
     <div className="warga-dashboard-wrap">
@@ -460,7 +481,7 @@ export default function ProjectDetail() {
                 </div>
               )}
 
-              {project.latitude && project.longitude && (
+              {hasCoordinates && (
                 <div
                   className="editorial-list-row"
                   style={{

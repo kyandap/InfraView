@@ -1,30 +1,31 @@
-
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import API from '../services/api';
 import '../styles/global.css';
 
-const BACKEND_ORIGIN = 'http://localhost:5000';
+const FALLBACK_BACKEND_ORIGIN = 'https://infraview-production-9b9382e4.up.railway.app';
+
+const getBackendOrigin = () => {
+  const base = API.defaults?.baseURL || import.meta.env.VITE_API_URL || FALLBACK_BACKEND_ORIGIN;
+  return String(base).replace(/\/+$/, '');
+};
 
 const resolveImageUrl = (raw) => {
   if (!raw) return '';
 
   const url = String(raw).trim();
-
   if (url.startsWith('http://') || url.startsWith('https://')) {
     return url;
   }
 
-  if (url.startsWith('/')) {
-    return `${BACKEND_ORIGIN}${url}`;
-  }
-
-  return `${BACKEND_ORIGIN}/${url}`;
+  const origin = getBackendOrigin();
+  return url.startsWith('/') ? `${origin}${url}` : `${origin}/${url}`;
 };
 
 export default function ProjectList() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('');
@@ -37,7 +38,7 @@ export default function ProjectList() {
     p.name || p.title || p.project_name || 'Proyek Tanpa Nama';
 
   const getProjectProgress = (p) =>
-    Math.round(Number(p.actual_progress ?? p.progress ?? 0));
+    Math.min(100, Math.max(0, Math.round(Number(p.actual_progress ?? p.progress ?? 0))));
 
   useEffect(() => {
     let cancelled = false;
@@ -55,64 +56,55 @@ export default function ProjectList() {
       };
 
       try {
-        // Ambil daftar proyek
-        const res = await axios.get('/api/projects', config);
+        const res = await API.get('/api/projects', config);
         const list = res.data?.data || res.data || [];
-
         const projectList = Array.isArray(list) ? list : [];
 
-        // Ambil foto dari endpoint progress setiap proyek
         const projectsWithImages = await Promise.all(
           projectList.map(async (project) => {
             const projectId = getProjectId(project);
-
-            if (!projectId) return project;
+            if (!projectId) return { ...project, thumbnail: '' };
 
             try {
-              const progressRes = await axios.get(
+              const progressRes = await API.get(
                 `/api/projects/${projectId}/progress`,
                 config
               );
 
-              const progressList = progressRes.data?.data || [];
+              const progressList = Array.isArray(progressRes.data?.data)
+                ? progressRes.data.data
+                : [];
 
-              // Cari foto terbaru yang tersedia
               const latestImage = progressList
                 .flatMap((progress) => progress.media || [])
-                .find(
-                  (media) =>
-                    media.media_type === 'image' &&
-                    media.media_url
-                );
+                .find((media) => media.media_type === 'image' && media.media_url);
 
               return {
                 ...project,
-                thumbnail: latestImage
-                  ? resolveImageUrl(latestImage.media_url)
-                  : '',
+                thumbnail: latestImage ? resolveImageUrl(latestImage.media_url) : '',
               };
-            } catch (error) {
+            } catch (err) {
               console.error(
                 `Gagal mengambil foto proyek ${projectId}:`,
-                error.response?.data || error.message
+                err.response?.data || err.message
               );
-
-              return {
-                ...project,
-                thumbnail: '',
-              };
+              return { ...project, thumbnail: '' };
             }
           })
         );
 
         if (!cancelled) {
           setProjects(projectsWithImages);
+          setError('');
         }
       } catch (err) {
-        console.error(
-          'Fetch projects error:',
-          err.response?.data || err.message
-        );
+        console.error('Fetch projects error:', err.response?.data || err.message);
+        if (!cancelled) {
+          setError(
+            err.response?.data?.message ||
+              'Gagal memuat daftar proyek dari server.'
+          );
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -127,7 +119,6 @@ export default function ProjectList() {
 
   const formatLabel = (text) => {
     if (!text) return '-';
-
     return String(text)
       .replace(/_/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase());
@@ -135,10 +126,8 @@ export default function ProjectList() {
 
   const getAccentColor = (status) => {
     const s = (status || '').toLowerCase();
-
     if (['completed', 'selesai'].includes(s)) return 'var(--mint)';
-    if (['delayed', 'terlambat'].includes(s)) return 'var(--rose-pink)';
-
+    if (['delayed', 'terlambat', 'ditunda'].includes(s)) return 'var(--rose-pink)';
     return 'var(--yellow)';
   };
 
@@ -147,7 +136,6 @@ export default function ProjectList() {
 
     if (searchQuery.trim()) {
       const query = searchQuery.trim().toLowerCase();
-
       result = result.filter(
         (p) =>
           getProjectName(p).toLowerCase().includes(query) ||
@@ -166,19 +154,9 @@ export default function ProjectList() {
     if (selectedStatus) {
       result = result.filter((p) => {
         const s = (p.status || '').toLowerCase();
-
-        if (selectedStatus === 'active') {
-          return ['active', 'berjalan', 'diproses'].includes(s);
-        }
-
-        if (selectedStatus === 'completed') {
-          return ['completed', 'selesai'].includes(s);
-        }
-
-        if (selectedStatus === 'delayed') {
-          return ['delayed', 'terlambat'].includes(s);
-        }
-
+        if (selectedStatus === 'active') return ['active', 'berjalan', 'diproses'].includes(s);
+        if (selectedStatus === 'completed') return ['completed', 'selesai'].includes(s);
+        if (selectedStatus === 'delayed') return ['delayed', 'terlambat', 'ditunda'].includes(s);
         return s === selectedStatus.toLowerCase();
       });
     }
@@ -188,12 +166,10 @@ export default function ProjectList() {
 
   const handleOpenDetail = (proj) => {
     const projectId = getProjectId(proj);
-
     if (!projectId) {
       console.log('DATA PROYEK (ID tidak ditemukan):', proj);
       return;
     }
-
     navigate(`/proyek/${projectId}`);
   };
 
@@ -264,7 +240,11 @@ export default function ProjectList() {
           </select>
         </div>
 
-        {filteredProjects.length === 0 ? (
+        {error ? (
+          <div className="warga-alert-error" role="alert">
+            {error}
+          </div>
+        ) : filteredProjects.length === 0 ? (
           <div className="warga-empty-box">
             Tidak ada proyek yang cocok dengan filter.
           </div>
@@ -276,12 +256,11 @@ export default function ProjectList() {
               const key = getProjectId(proj) || idx;
 
               const statusLabel = formatLabel(proj.status || 'Berjalan');
-
               const categoryLabel = formatLabel(
                 proj.category_name ||
-                proj.category ||
-                proj.infrastructure_type ||
-                'Umum'
+                  proj.category ||
+                  proj.infrastructure_type ||
+                  'Umum'
               );
 
               return (
@@ -306,26 +285,16 @@ export default function ProjectList() {
                     className="project-wide-thumb"
                     style={{
                       height: 118,
-                      backgroundImage: imgUrl
-                        ? `url("${imgUrl}")`
-                        : 'none',
+                      backgroundImage: imgUrl ? `url("${imgUrl}")` : 'none',
                       backgroundSize: 'cover',
                       backgroundPosition: 'center',
                       backgroundRepeat: 'no-repeat',
                     }}
                   >
-                    <span className="featured-tag">
-                      {categoryLabel}
-                    </span>
+                    <span className="featured-tag">{categoryLabel}</span>
                   </div>
 
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 10,
-                    }}
-                  >
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <div
                       style={{
                         display: 'flex',
@@ -345,30 +314,18 @@ export default function ProjectList() {
                           {getProjectName(proj)}
                         </h3>
 
-                        <p
-                          style={{
-                            fontSize: '0.84rem',
-                            color: 'var(--soft-blue)',
-                          }}
-                        >
+                        <p style={{ fontSize: '0.84rem', color: 'var(--soft-blue)' }}>
                           {proj.location || 'Lokasi tidak ditetapkan'}
                         </p>
                       </div>
 
-                      <span
-                        className={`warga-badge status-${(proj.status || '').toLowerCase()}`}
-                      >
+                      <span className={`warga-badge status-${(proj.status || '').toLowerCase()}`}>
                         {statusLabel}
                       </span>
                     </div>
 
                     {proj.description && (
-                      <p
-                        style={{
-                          fontSize: '0.85rem',
-                          color: 'var(--text-muted)',
-                        }}
-                      >
+                      <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                         {proj.description}
                       </p>
                     )}

@@ -1,8 +1,8 @@
+
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
-const path = require('path');
 
 require('dotenv').config();
 
@@ -39,16 +39,6 @@ app.use(cors({
 }));
 
 app.use(express.json({ limit: '2mb' }));
-
-// Static files
-app.use(
-    '/uploads',
-    (req, res, next) => {
-        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-        next();
-    },
-    express.static(path.join(__dirname, '../uploads'))
-);
 
 // API routes
 app.use('/api/auth', authLimiter, authRoutes);

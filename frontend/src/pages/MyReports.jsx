@@ -1,6 +1,7 @@
+
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
+import API from '../services/api';
 import '../styles/global.css';
 
 export default function MyReports() {
@@ -8,6 +9,7 @@ export default function MyReports() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -15,28 +17,49 @@ export default function MyReports() {
 
     const fetchMyReports = async () => {
       const token = localStorage.getItem('infraview_token');
+
       if (!token) {
         navigate('/login', { replace: true });
         return;
       }
 
       try {
-        const res = await axios.get('/api/reports', {
-          headers: { Authorization: `Bearer ${token}` },
+        const res = await API.get('/api/reports', {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         });
+
         if (cancelled) return;
+
         const reports = res.data?.data || res.data || [];
-        setUserReports(Array.isArray(reports) ? reports : []);
+
+        setUserReports(
+          Array.isArray(reports) ? reports : []
+        );
       } catch (err) {
         if (cancelled) return;
-        console.error('Fetch my reports error:', err.response?.data || err.message);
-        setError(err.response?.data?.message || 'Gagal memuat laporan.');
+
+        console.error(
+          'Fetch my reports error:',
+          err.response?.data || err.message
+        );
+
+        if (err.response?.status === 401) {
+          setError('Sesi login tidak valid. Silakan login ulang.');
+        } else {
+          setError(
+            err.response?.data?.message ||
+            'Gagal memuat laporan.'
+          );
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
     };
 
     fetchMyReports();
+
     return () => {
       cancelled = true;
     };
@@ -44,6 +67,7 @@ export default function MyReports() {
 
   const formatLabel = (text) => {
     if (!text) return '-';
+
     return String(text)
       .replace(/_/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase());
@@ -51,8 +75,11 @@ export default function MyReports() {
 
   const formatDate = (dateStr) => {
     if (!dateStr) return 'Baru saja';
+
     const d = new Date(dateStr);
+
     if (Number.isNaN(d.getTime())) return dateStr;
+
     return d.toLocaleDateString('id-ID', {
       day: 'numeric',
       month: 'short',
@@ -62,40 +89,76 @@ export default function MyReports() {
 
   const getStatusClass = (status) => {
     const s = (status || 'pending').toLowerCase();
-    if (['selesai', 'completed'].includes(s)) return 'status-selesai';
-    if (['diproses', 'proses', 'active', 'in_progress'].includes(s)) return 'status-diproses';
-    if (['pending', 'menunggu', 'menunggu_verifikasi', 'menunggu pemeriksaan'].includes(s)) {
+
+    if (['selesai', 'completed'].includes(s)) {
+      return 'status-selesai';
+    }
+
+    if (['diproses', 'proses', 'active', 'in_progress'].includes(s)) {
+      return 'status-diproses';
+    }
+
+    if (
+      ['pending', 'menunggu', 'menunggu_verifikasi', 'menunggu pemeriksaan'].includes(s)
+    ) {
       return 'status-pending';
     }
+
     return '';
   };
 
   const getAccentColor = (status) => {
     const s = (status || 'pending').toLowerCase();
-    if (['selesai', 'completed'].includes(s)) return 'var(--mint)';
-    if (['diproses', 'proses', 'active', 'in_progress'].includes(s)) return 'var(--soft-blue)';
-    if (['pending', 'menunggu', 'menunggu_verifikasi', 'menunggu pemeriksaan'].includes(s)) {
+
+    if (['selesai', 'completed'].includes(s)) {
+      return 'var(--mint)';
+    }
+
+    if (['diproses', 'proses', 'active', 'in_progress'].includes(s)) {
+      return 'var(--soft-blue)';
+    }
+
+    if (
+      ['pending', 'menunggu', 'menunggu_verifikasi', 'menunggu pemeriksaan'].includes(s)
+    ) {
       return 'var(--yellow)';
     }
+
     return 'var(--rose-pink)';
   };
 
   const filteredReports = useMemo(() => {
     if (statusFilter === 'all') return userReports;
+
     return userReports.filter((r) => {
       const s = (r.status || 'pending').toLowerCase();
+
       if (statusFilter === 'pending') {
-        return ['pending', 'menunggu', 'menunggu_verifikasi', 'menunggu pemeriksaan'].includes(s);
+        return [
+          'pending',
+          'menunggu',
+          'menunggu_verifikasi',
+          'menunggu pemeriksaan',
+        ].includes(s);
       }
+
       if (statusFilter === 'processing') {
-        return ['diproses', 'proses', 'active', 'in_progress'].includes(s);
+        return [
+          'diproses',
+          'proses',
+          'active',
+          'in_progress',
+        ].includes(s);
       }
+
       if (statusFilter === 'completed') {
         return ['selesai', 'completed'].includes(s);
       }
+
       if (statusFilter === 'rejected') {
         return ['ditolak', 'rejected'].includes(s);
       }
+
       return true;
     });
   }, [userReports, statusFilter]);
@@ -134,15 +197,23 @@ export default function MyReports() {
             Pantau status laporan kerusakan yang sudah dikirim.
           </p>
         </div>
+
         <Link to="/laporan/buat" className="warga-btn-primary">
           + Buat Laporan
         </Link>
       </header>
 
       <section className="warga-panel-box accent-coral">
-        <div className="warga-section-header" style={{ flexWrap: 'wrap' }}>
+        <div
+          className="warga-section-header"
+          style={{ flexWrap: 'wrap' }}
+        >
           <h2>Daftar Laporan</h2>
-          <div className="warga-filter-pills" style={{ marginBottom: 0 }}>
+
+          <div
+            className="warga-filter-pills"
+            style={{ marginBottom: 0 }}
+          >
             {[
               { key: 'all', label: 'Semua' },
               { key: 'pending', label: 'Menunggu' },
@@ -153,7 +224,9 @@ export default function MyReports() {
               <button
                 key={tab.key}
                 type="button"
-                className={`filter-pill ${statusFilter === tab.key ? 'active' : ''}`}
+                className={`filter-pill ${
+                  statusFilter === tab.key ? 'active' : ''
+                }`}
                 onClick={() => setStatusFilter(tab.key)}
               >
                 {tab.label}
@@ -166,7 +239,10 @@ export default function MyReports() {
           <div className="warga-alert-error">{error}</div>
         ) : filteredReports.length === 0 ? (
           <div className="warga-empty-box">
-            <p style={{ marginBottom: 10 }}>Belum ada laporan pada kategori ini.</p>
+            <p style={{ marginBottom: 10 }}>
+              Belum ada laporan pada kategori ini.
+            </p>
+
             <Link to="/laporan/buat" className="warga-btn-outline">
               + Buat Laporan
             </Link>
@@ -180,12 +256,27 @@ export default function MyReports() {
                 report.id_laporan ??
                 report.uuid ??
                 report._id;
-              const photoUrl = report.photo_url || report.photoUrl || report.photo || report.image;
+
+              const photoUrl =
+                report.photo_url ||
+                report.photoUrl ||
+                report.photo ||
+                report.image;
+
               const typeLabel = formatLabel(
-                report.infrastructure_type || report.infrastructureType || report.type || 'Kerusakan'
+                report.infrastructure_type ||
+                report.infrastructureType ||
+                report.type ||
+                'Kerusakan'
               );
-              const dateLabel = formatDate(report.createdAt || report.created_at);
-              const statusLabel = formatLabel(report.status || 'Menunggu');
+
+              const dateLabel = formatDate(
+                report.createdAt || report.created_at
+              );
+
+              const statusLabel = formatLabel(
+                report.status || 'Menunggu'
+              );
 
               return (
                 <article
@@ -205,7 +296,9 @@ export default function MyReports() {
                     style={{
                       width: 68,
                       height: 52,
-                      ...(photoUrl ? { backgroundImage: `url(${photoUrl})` } : {}),
+                      ...(photoUrl
+                        ? { backgroundImage: `url(${photoUrl})` }
+                        : {}),
                     }}
                   >
                     {!photoUrl && <span>IV</span>}
@@ -216,13 +309,23 @@ export default function MyReports() {
                       <h3 style={{ fontSize: '0.96rem' }}>
                         {report.title || 'Laporan Tanpa Judul'}
                       </h3>
-                      <span className={`warga-badge ${getStatusClass(report.status)}`}>
+
+                      <span
+                        className={`warga-badge ${getStatusClass(report.status)}`}
+                      >
                         {statusLabel}
                       </span>
                     </div>
+
                     <div className="report-list-meta">
-                      <span className="report-type-tag">{typeLabel}</span>
-                      {report.location && <span>{report.location}</span>}
+                      <span className="report-type-tag">
+                        {typeLabel}
+                      </span>
+
+                      {report.location && (
+                        <span>{report.location}</span>
+                      )}
+
                       <span>{dateLabel}</span>
                     </div>
                   </div>
@@ -230,7 +333,10 @@ export default function MyReports() {
                   <button
                     type="button"
                     className="warga-btn-outline"
-                    style={{ padding: '6px 12px', fontSize: '0.78rem' }}
+                    style={{
+                      padding: '6px 12px',
+                      fontSize: '0.78rem',
+                    }}
                     onClick={(e) => {
                       e.stopPropagation();
                       handleOpenDetail(report);

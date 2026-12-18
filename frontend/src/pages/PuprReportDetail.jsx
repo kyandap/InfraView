@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
+import API from '../services/api';
 import '../styles/global.css';
 
 const STATUS_LABELS = {
@@ -25,7 +25,6 @@ export default function PuprReportDetail() {
 
   const navigate = useNavigate();
 
-  // Auto-hide toast setelah 3.5 detik
   useEffect(() => {
     if (!feedback.message) return;
     const timer = setTimeout(() => setFeedback({ type: '', message: '' }), 3500);
@@ -40,9 +39,10 @@ export default function PuprReportDetail() {
     }
 
     try {
+      const headers = { Authorization: `Bearer ${token}` };
       const [reportRes, messagesRes] = await Promise.allSettled([
-        axios.get(`/api/reports/${id}`, { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get(`/api/reports/${id}/messages`, { headers: { Authorization: `Bearer ${token}` } }),
+        API.get(`/api/reports/${id}`, { headers }),
+        API.get(`/api/reports/${id}/messages`, { headers }),
       ]);
 
       if (reportRes.status !== 'fulfilled' || !reportRes.value.data?.data) {
@@ -82,7 +82,7 @@ export default function PuprReportDetail() {
 
     setSubmitting(true);
     try {
-      await axios.patch(
+      await API.patch(
         `/api/reports/${id}/status`,
         {
           status: statusValue,
@@ -92,7 +92,7 @@ export default function PuprReportDetail() {
       );
 
       if (replyText.trim()) {
-        await axios.post(
+        await API.post(
           `/api/reports/${id}/messages`,
           { message: replyText.trim() },
           { headers: { Authorization: `Bearer ${token}` } }
@@ -136,7 +136,6 @@ export default function PuprReportDetail() {
 
   return (
     <div className="warga-dashboard-wrap">
-      {/* Floating Toast Notification */}
       {feedback.message && (
         <div
           className={`warga-toast ${feedback.type === 'error' ? 'error' : 'success'}`}
@@ -173,7 +172,6 @@ export default function PuprReportDetail() {
         </span>
       </header>
 
-      {/* Detail Laporan */}
       <section className="warga-panel-box">
         <div className="warga-section-header">
           <h2>Detail Aduan Warga</h2>
@@ -187,7 +185,6 @@ export default function PuprReportDetail() {
         <p>{report.description || 'Tidak ada deskripsi'}</p>
       </section>
 
-      {/* Media Bukti */}
       {report.media && report.media.length > 0 && (
         <section className="warga-panel-box">
           <div className="warga-section-header">
@@ -216,7 +213,6 @@ export default function PuprReportDetail() {
         </section>
       )}
 
-      {/* Panel Tindak Lanjut */}
       <section className="warga-panel-box">
         <div className="warga-section-header">
           <h2>Tindak Lanjut Petugas PUPR</h2>
@@ -270,7 +266,6 @@ export default function PuprReportDetail() {
         </form>
       </section>
 
-      {/* Riwayat Status */}
       {report.status_history && report.status_history.length > 0 && (
         <section className="warga-panel-box">
           <div className="warga-section-header">
@@ -294,7 +289,6 @@ export default function PuprReportDetail() {
         </section>
       )}
 
-      {/* Riwayat Komunikasi */}
       <section className="warga-panel-box">
         <div className="warga-section-header">
           <h2>Riwayat Tanggapan &amp; Komunikasi</h2>

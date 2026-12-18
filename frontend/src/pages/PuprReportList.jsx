@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import API from '../services/api';
 import '../styles/global.css';
 
 const STATUS_LABELS = {
@@ -30,7 +30,7 @@ export default function PuprReportList() {
       }
 
       try {
-        const res = await axios.get('/api/reports', {
+        const res = await API.get('/api/reports', {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (cancelled) return;

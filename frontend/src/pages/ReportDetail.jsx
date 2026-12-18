@@ -1,6 +1,7 @@
+
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
+import API from '../services/api';
 import '../styles/global.css';
 
 export default function ReportDetail() {
@@ -16,6 +17,7 @@ export default function ReportDetail() {
 
     const fetchReport = async () => {
       const token = localStorage.getItem('infraview_token');
+
       if (!token) {
         navigate('/login', { replace: true });
         return;
@@ -28,36 +30,70 @@ export default function ReportDetail() {
       }
 
       try {
-        const reportRes = await axios.get(`/api/reports/${id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = reportRes.data?.data || reportRes.data || null;
-        if (!cancelled) setReport(data);
+        const config = {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        };
+
+        const reportRes = await API.get(`/api/reports/${id}`, config);
+
+        const data =
+          reportRes.data?.data ||
+          reportRes.data ||
+          null;
+
+        if (!cancelled) {
+          setReport(data);
+        }
 
         try {
-          const messagesRes = await axios.get(`/api/reports/${id}/messages`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
+          const messagesRes = await API.get(
+            `/api/reports/${id}/messages`,
+            config
+          );
+
           if (!cancelled) {
-            setMessages(Array.isArray(messagesRes.data?.data) ? messagesRes.data.data : []);
+            const messageData =
+              messagesRes.data?.data ||
+              messagesRes.data ||
+              [];
+
+            setMessages(
+              Array.isArray(messageData) ? messageData : []
+            );
           }
-        } catch {
-          // Abaikan jika endpoint pesan belum tersedia / kosong
+        } catch (err) {
+          console.error(
+            'Gagal mengambil pesan:',
+            err.response?.data || err.message
+          );
+
+          if (!cancelled) {
+            setMessages([]);
+          }
         }
       } catch (err) {
-        console.error('Fetch report detail error:', err.response?.data || err.message);
+        console.error(
+          'Fetch report detail error:',
+          err.response?.data || err.message
+        );
+
         if (!cancelled) {
           setErrorMsg(
             err.response?.data?.message ||
-              `Gagal memuat detail laporan (ID: ${id}).`
+            `Gagal memuat detail laporan (ID: ${id}).`
           );
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     fetchReport();
+
     return () => {
       cancelled = true;
     };
@@ -80,6 +116,7 @@ export default function ReportDetail() {
             ← Kembali ke Laporan Saya
           </Link>
         </div>
+
         <div className="warga-alert-error">
           {errorMsg || 'Laporan tidak ditemukan.'}
         </div>
@@ -87,10 +124,22 @@ export default function ReportDetail() {
     );
   }
 
-  const photoSrc = report.photoUrl || report.photo_url || report.photo || report.image;
+  const photoSrc =
+    report.photoUrl ||
+    report.photo_url ||
+    report.photo ||
+    report.image;
+
   const reportType =
-    report.infrastructure_type || report.infrastructureType || report.type || 'Kerusakan';
-  const createdDate = report.createdAt || report.created_at || 'Baru saja';
+    report.infrastructure_type ||
+    report.infrastructureType ||
+    report.type ||
+    'Kerusakan';
+
+  const createdDate =
+    report.createdAt ||
+    report.created_at ||
+    'Baru saja';
 
   return (
     <div className="warga-section">
@@ -102,34 +151,74 @@ export default function ReportDetail() {
 
       <header className="warga-hero-header">
         <div>
-          <span className="warga-eyebrow">Detail Laporan #{report.id || id}</span>
-          <h1 className="warga-page-title">{report.title || 'Laporan Tanpa Judul'}</h1>
+          <span className="warga-eyebrow">
+            Detail Laporan #{report.id || id}
+          </span>
+
+          <h1 className="warga-page-title">
+            {report.title || 'Laporan Tanpa Judul'}
+          </h1>
+
           <p className="warga-page-subtitle">
             {report.location || 'Lokasi tidak ditetapkan'}
           </p>
         </div>
-        <span className={`warga-badge status-${(report.status || '').toLowerCase()}`}>
+
+        <span
+          className={`warga-badge status-${(report.status || '').toLowerCase()}`}
+        >
           {report.status || 'pending'}
         </span>
       </header>
 
       <div className="warga-split-grid">
-        {/* Kiri: Info & Foto */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <section className="profile-identity-block" style={{ display: 'block', marginBottom: 0 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 16,
+          }}
+        >
+          <section
+            className="profile-identity-block"
+            style={{ display: 'block', marginBottom: 0 }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 10,
+                marginBottom: 12,
+              }}
+            >
               <span className="report-type-tag">{reportType}</span>
               <span className="warga-meta">{createdDate}</span>
             </div>
-            <h3 style={{ fontSize: '1rem', marginBottom: 8 }}>Deskripsi Kerusakan</h3>
-            <p style={{ fontSize: '.92rem', color: 'var(--text-muted)' }}>
+
+            <h3 style={{ fontSize: '1rem', marginBottom: 8 }}>
+              Deskripsi Kerusakan
+            </h3>
+
+            <p
+              style={{
+                fontSize: '.92rem',
+                color: 'var(--text-muted)',
+              }}
+            >
               {report.description || 'Tidak ada deskripsi.'}
             </p>
           </section>
 
           {photoSrc && (
-            <section className="profile-identity-block" style={{ display: 'block', marginBottom: 0 }}>
-              <h3 style={{ fontSize: '1rem', marginBottom: 12 }}>Foto Bukti Kerusakan</h3>
+            <section
+              className="profile-identity-block"
+              style={{ display: 'block', marginBottom: 0 }}
+            >
+              <h3 style={{ fontSize: '1rem', marginBottom: 12 }}>
+                Foto Bukti Kerusakan
+              </h3>
+
               <img
                 src={photoSrc}
                 alt="Bukti kerusakan"
@@ -145,13 +234,26 @@ export default function ReportDetail() {
           )}
         </div>
 
-        {/* Kanan: Tanggapan PUPR */}
-        <aside className="profile-identity-block" style={{ display: 'block', marginBottom: 0 }}>
-          <h3 style={{ fontSize: '1rem', marginBottom: 12 }}>Tanggapan &amp; Komunikasi</h3>
+        <aside
+          className="profile-identity-block"
+          style={{ display: 'block', marginBottom: 0 }}
+        >
+          <h3 style={{ fontSize: '1rem', marginBottom: 12 }}>
+            Tanggapan &amp; Komunikasi
+          </h3>
+
           {messages.length === 0 ? (
-            <p className="warga-meta">Belum ada tanggapan dari Dinas PUPR.</p>
+            <p className="warga-meta">
+              Belum ada tanggapan dari Dinas PUPR.
+            </p>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+              }}
+            >
               {messages.map((msg, idx) => (
                 <div
                   key={idx}
@@ -175,14 +277,31 @@ export default function ReportDetail() {
                       marginBottom: 4,
                     }}
                   >
-                    <strong style={{ fontSize: '.85rem', color: 'var(--off-white)' }}>
+                    <strong
+                      style={{
+                        fontSize: '.85rem',
+                        color: 'var(--off-white)',
+                      }}
+                    >
                       {msg.sender === 'pupr' ? 'Petugas PUPR' : 'Warga'}
                     </strong>
-                    <span className="warga-meta">{msg.createdAt || msg.created_at || 'Baru'}</span>
+
+                    <span className="warga-meta">
+                      {msg.createdAt || msg.created_at || 'Baru'}
+                    </span>
                   </div>
-                  <p style={{ fontSize: '.86rem' }}>{msg.message || 'Tidak ada pesan'}</p>
+
+                  <p style={{ fontSize: '.86rem' }}>
+                    {msg.message || 'Tidak ada pesan'}
+                  </p>
+
                   {msg.response && (
-                    <p className="warga-meta" style={{ marginTop: 4 }}>{msg.response}</p>
+                    <p
+                      className="warga-meta"
+                      style={{ marginTop: 4 }}
+                    >
+                      {msg.response}
+                    </p>
                   )}
                 </div>
               ))}

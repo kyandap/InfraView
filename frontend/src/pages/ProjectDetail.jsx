@@ -1,9 +1,8 @@
 
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
+import API from '../services/api';
 import '../styles/global.css';
-
 
 const resolveImageUrl = (raw) => {
   if (!raw) return '';
@@ -20,7 +19,6 @@ const resolveImageUrl = (raw) => {
 
   return url.startsWith('/') ? url : `/${url}`;
 };
-
 
 export default function ProjectDetail() {
   const { id } = useParams();
@@ -50,21 +48,18 @@ export default function ProjectDetail() {
       }
 
       try {
-        const [projRes, progRes] = await Promise.allSettled([
-          axios.get(`/api/projects/${id}`, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }),
+        const config = {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        };
 
-          axios.get(`/api/projects/${id}/progress`, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }),
+        const [projRes, progRes] = await Promise.allSettled([
+          API.get(`/api/projects/${id}`, config),
+          API.get(`/api/projects/${id}/progress`, config),
         ]);
 
-        // Mengambil detail proyek
+        // Detail proyek
         if (projRes.status === 'fulfilled') {
           const raw =
             projRes.value.data?.data ||
@@ -79,12 +74,18 @@ export default function ProjectDetail() {
             projRes.reason?.response?.data?.message ||
             `Gagal memuat detail proyek (ID: ${id}).`;
 
+          console.error(
+            'Gagal mengambil detail proyek:',
+            projRes.reason?.response?.data ||
+            projRes.reason?.message
+          );
+
           if (!cancelled) {
             setErrorMsg(msg);
           }
         }
 
-        // Mengambil data progres proyek
+        // Progres proyek
         if (progRes.status === 'fulfilled') {
           const rawProg =
             progRes.value.data?.data ||
@@ -223,7 +224,6 @@ export default function ProjectDetail() {
     project.description ||
     'Belum ada deskripsi untuk proyek ini.';
 
-  // Mengambil persentase progres dari data progres terbaru
   const pct = Math.round(
     Number(
       progressData?.progress_percentage ??
@@ -253,7 +253,6 @@ export default function ProjectDetail() {
     project.end_date || project.endDate
   );
 
-  // Mengambil foto dari media dokumentasi progres
   const imageMedia = progressData?.media?.find(
     (item) =>
       item.media_type === 'image' &&
@@ -270,7 +269,6 @@ export default function ProjectDetail() {
 
   return (
     <div className="warga-dashboard-wrap">
-
       <div>
         <Link to="/proyek" className="warga-action-link">
           ← Kembali ke Daftar Proyek
@@ -287,24 +285,15 @@ export default function ProjectDetail() {
               marginBottom: 6,
             }}
           >
-            <span className="featured-tag">
-              {category}
-            </span>
+            <span className="featured-tag">{category}</span>
 
-            <span
-              className={`warga-badge status-${status.toLowerCase()}`}
-            >
+            <span className={`warga-badge status-${status.toLowerCase()}`}>
               {formatLabel(status)}
             </span>
           </div>
 
-          <h1 className="warga-page-title">
-            {projectName}
-          </h1>
-
-          <p className="warga-page-subtitle">
-            {location}
-          </p>
+          <h1 className="warga-page-title">{projectName}</h1>
+          <p className="warga-page-subtitle">{location}</p>
         </div>
 
         <Link
@@ -316,9 +305,7 @@ export default function ProjectDetail() {
       </header>
 
       <div className="warga-split-grid">
-
         <div className="warga-col-stack">
-
           <section className="warga-panel-box accent-yellow">
             <div className="warga-section-header">
               <h2>Progres Terkini</h2>
@@ -336,10 +323,7 @@ export default function ProjectDetail() {
 
             <div
               className="warga-progress-bar"
-              style={{
-                height: 10,
-                marginBottom: 10,
-              }}
+              style={{ height: 10, marginBottom: 10 }}
             >
               <div
                 className="warga-progress-fill"
@@ -407,11 +391,9 @@ export default function ProjectDetail() {
               </p>
             )}
           </section>
-
         </div>
 
         <aside className="warga-col-stack">
-
           <section className="warga-panel-box accent-coral">
             <div className="warga-section-header">
               <h2>Informasi Proyek</h2>
@@ -424,7 +406,6 @@ export default function ProjectDetail() {
                 gap: 12,
               }}
             >
-
               <div
                 className="editorial-list-row"
                 style={{
@@ -489,17 +470,14 @@ export default function ProjectDetail() {
                 >
                   <div className="editorial-row-info">
                     <span>Koordinat</span>
-
                     <h4 style={{ fontSize: '0.84rem' }}>
                       {project.latitude}, {project.longitude}
                     </h4>
                   </div>
                 </div>
               )}
-
             </div>
           </section>
-
         </aside>
       </div>
     </div>

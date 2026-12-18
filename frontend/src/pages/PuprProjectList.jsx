@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import API from '../services/api';
 import '../styles/global.css';
 
 const STATUS_LABELS = {
@@ -31,8 +31,8 @@ export default function PuprProjectList() {
 
       try {
         const [projRes, catRes] = await Promise.allSettled([
-          axios.get('/api/projects', { headers: { Authorization: `Bearer ${token}` } }),
-          axios.get('/api/categories'),
+          API.get('/api/projects', { headers: { Authorization: `Bearer ${token}` } }),
+          API.get('/api/categories'),
         ]);
 
         if (!cancelled) {

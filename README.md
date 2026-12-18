@@ -1,4 +1,4 @@
-# InfraView — Platform Pemantauan Infrastruktur dan Transparansi Publik
+# 🏗️ InfraView: Platform Pemantauan Infrastruktur dan Transparansi Publik
 
 <p align="center">
   <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" />
@@ -14,10 +14,10 @@
 </p>
 
 <p align="center">
-  <strong>Platform Pemantauan Proyek Infrastruktur dan Transparansi Publik</strong>
+  <strong>🌐 Platform Pemantauan Proyek Infrastruktur dan Transparansi Publik</strong>
 </p>
 
-## Tentang InfraView
+## 📌 Tentang InfraView
 
 **InfraView** merupakan aplikasi berbasis web yang dirancang untuk meningkatkan transparansi dan kemudahan akses informasi mengenai pembangunan infrastruktur publik.
 
@@ -25,22 +25,22 @@ Melalui platform ini, masyarakat dapat memantau perkembangan proyek infrastruktu
 
 InfraView menghubungkan dua peran utama, yaitu **Warga** dan **PUPR**, sehingga proses pemantauan pembangunan dan penyampaian laporan dapat dilakukan melalui satu platform yang terintegrasi.
 
-## Demo Aplikasi
+## 🚀 Demo Aplikasi
 
 Aplikasi InfraView dapat diakses melalui tautan berikut:
 
-- **Website:** https://infraview123.vercel.app/
-- **Repository GitHub:** https://github.com/kyandap/InfraView
+- 🌍 **Website:** https://infraview123.vercel.app/
+- 💻 **Repository GitHub:** https://github.com/kyandap/InfraView
 
-## Kompetisi
+## 🏆 Kompetisi
 
 Proyek ini dikembangkan untuk mengikuti:
 
 **TECHCOMFEST 2027 — Web Application Competition**
 
-## Fitur Utama
+## ✨ Fitur Utama
 
-### 1. Fitur untuk Warga
+### 👥 1. Fitur untuk Warga
 
 - **Informasi Proyek Infrastruktur** — Melihat daftar proyek pembangunan infrastruktur beserta informasi terkait.
 - **Pemantauan Progres Pembangunan** — Mengetahui perkembangan pengerjaan proyek infrastruktur.
@@ -48,7 +48,7 @@ Proyek ini dikembangkan untuk mengikuti:
 - **Pelaporan Kerusakan Infrastruktur** — Mengirimkan laporan mengenai kerusakan atau permasalahan infrastruktur publik.
 - **Pemantauan Status Laporan** — Melihat perkembangan penanganan laporan yang telah dikirimkan.
 
-### 2. Fitur untuk PUPR
+### 🏢 2. Fitur untuk PUPR
 
 - **Pengelolaan Proyek** — Mengelola informasi proyek pembangunan infrastruktur.
 - **Pembaruan Progres** — Memperbarui perkembangan pengerjaan proyek.
@@ -56,7 +56,7 @@ Proyek ini dikembangkan untuk mengikuti:
 - **Pengelolaan Laporan Warga** — Melihat dan mengelola laporan permasalahan infrastruktur dari masyarakat.
 - **Pembaruan Status Laporan** — Memperbarui status penanganan laporan warga.
 
-## Teknologi yang Digunakan
+## 🧰 Teknologi yang Digunakan
 
 | Teknologi | Kegunaan |
 |---|---|
@@ -76,12 +76,12 @@ Proyek ini dikembangkan untuk mengikuti:
 | React Router DOM | Mengatur navigasi antarhalaman |
 | Vercel | Melakukan deployment aplikasi |
 
-## Arsitektur Sistem
+## ⚙️ Arsitektur Sistem
 
 InfraView menggunakan arsitektur client-server yang terdiri dari frontend, backend, basis data, dan penyimpanan media berbasis cloud.
 
 ```text
-                 PENGGUNA
+                 👤 PENGGUNA
                      |
                      v
              React + Vite
@@ -98,14 +98,14 @@ InfraView menggunakan arsitektur client-server yang terdiri dari frontend, backe
            Database   Penyimpanan Media
 ```
 
-## Hak Akses Pengguna
+## 🔐 Hak Akses Pengguna
 
 | Pengguna | Hak Akses |
 |---|---|
 | Warga | Melihat informasi proyek, memantau progres pembangunan, melihat dokumentasi, dan mengirim laporan kerusakan infrastruktur. |
 | PUPR | Mengelola proyek, memperbarui progres pembangunan, mengunggah dokumentasi, dan menangani laporan warga. |
 
-## Struktur Proyek
+## 📁 Struktur Proyek
 
 ```text
 InfraView/
@@ -134,7 +134,7 @@ InfraView/
 
 *Catatan: Struktur di atas merupakan gambaran umum pembagian folder utama proyek.*
 
-## Tujuan Pengembangan
+## 🎯 Tujuan Pengembangan
 
 1. Meningkatkan transparansi informasi pembangunan infrastruktur publik.
 2. Memudahkan masyarakat dalam memperoleh informasi proyek infrastruktur.
@@ -142,17 +142,17 @@ InfraView/
 4. Mempermudah penyampaian laporan terkait kerusakan infrastruktur.
 5. Membangun komunikasi yang lebih baik antara masyarakat dan instansi terkait.
 
-## Pengembangan Selanjutnya
+## 👨‍💻 Informasi Tim
 
-Beberapa pengembangan yang dapat dilakukan untuk meningkatkan kemampuan InfraView:
-
-- Pengembangan visualisasi data dan statistik proyek.
-- Penambahan sistem notifikasi perkembangan proyek dan laporan.
-- Peningkatan fitur pemantauan dan pengelolaan laporan.
-- Penyempurnaan aksesibilitas serta pengalaman pengguna.
+- **Ketua Tim:** 
+    [Kyandaru Annisa Putri]
+- **Anggota Tim:** 
+    [Aulia Faradina]
+    [Fauzana Izzati]
+- **Kompetisi:** TECHCOMFEST 2027 — Web Application Competition
 
 ---
 
 <p align="center">
-  <strong>InfraView — Membangun Transparansi, Menghubungkan Masyarakat.</strong>
+  <strong>🏗️ InfraView: Membangun Transparansi, Menghubungkan Masyarakat.</strong>
 </p>

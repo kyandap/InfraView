@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import API from '../services/api';
 import './Login.css';
 
@@ -9,14 +9,13 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError('');
 
     const trimmedEmail = email.trim().toLowerCase();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+\$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(trimmedEmail)) {
       setError('Format email tidak valid');
@@ -70,9 +69,9 @@ export default function LoginPage() {
       localStorage.setItem('infraview_user', JSON.stringify(verifiedUserData));
 
       if (verifiedRole === 'warga') {
-        navigate('/dashboard/warga', { replace: true });
+        window.location.replace('/dashboard/warga');
       } else if (verifiedRole === 'pupr') {
-        navigate('/dashboard/pupr', { replace: true });
+        window.location.replace('/dashboard/pupr');
       } else {
         localStorage.removeItem('infraview_token');
         localStorage.removeItem('infraview_user');

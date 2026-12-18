@@ -1,9 +1,10 @@
-
+import { Component } from 'react';
 import {
   BrowserRouter as Router,
   Routes,
   Route,
   Navigate,
+  Link,
 } from 'react-router-dom';
 
 // Landing & Authentication
@@ -36,47 +37,67 @@ import PuprReportList from './pages/PuprReportList';
 import PuprReportDetail from './pages/PuprReportDetail';
 import PuprProfile from './pages/PuprProfile';
 
+class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
 
-// ========================================
-// AUTHENTICATION
-// ========================================
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  componentDidCatch(error, info) {
+    console.error('Route ErrorBoundary caught:', error, info);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{ padding: 24, color: '#fff', background: '#111827', minHeight: '100vh' }}>
+          <h2>Terjadi Error di Halaman</h2>
+          <pre style={{ whiteSpace: 'pre-wrap', color: '#fca5a5' }}>
+            {String(this.state.error?.message || this.state.error)}
+          </pre>
+          <Link to="/login" style={{ color: '#fde047' }}>
+            Kembali ke Login
+          </Link>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function normalizeRole(role) {
+  return String(role || '').toLowerCase().trim();
+}
 
 function getStoredAuth() {
   const token = localStorage.getItem('infraview_token');
-
   if (!token) return null;
 
   try {
-    const user = JSON.parse(
-      localStorage.getItem('infraview_user') || 'null'
-    );
-
-    return user?.role ? { token, user } : null;
+    const user = JSON.parse(localStorage.getItem('infraview_user') || 'null');
+    const role = normalizeRole(user?.role);
+    return role ? { token, user: { ...user, role } } : null;
   } catch {
     return null;
   }
 }
 
-
-// ========================================
-// ROLE PROTECTION
-// ========================================
-
 function RequireRole({ role, children }) {
   const auth = getStoredAuth();
+  const expectedRole = normalizeRole(role);
 
   if (!auth) {
     return <Navigate to="/login" replace />;
   }
 
-  if (auth.user.role !== role) {
+  if (auth.user.role !== expectedRole) {
     return (
       <Navigate
-        to={
-          auth.user.role === 'pupr'
-            ? '/dashboard/pupr'
-            : '/dashboard/warga'
-        }
+        to={auth.user.role === 'pupr' ? '/dashboard/pupr' : '/dashboard/warga'}
         replace
       />
     );
@@ -85,150 +106,62 @@ function RequireRole({ role, children }) {
   return children;
 }
 
-
-// ========================================
-// MAIN APP
-// ========================================
-
 export default function App() {
   return (
     <Router>
-      <Routes>
-
-        {/* ==================================
-            PUBLIC ROUTES
-        ================================== */}
-
-        <Route path="/" element={<LandingPage />} />
-
-        <Route path="/login" element={<LoginPage />} />
-
-        <Route path="/register" element={<RegisterPage />} />
-
-
-        {/* ==================================
-            WARGA ROUTES
-        ================================== */}
-
-        <Route
-          element={
-            <RequireRole role="warga">
-              <WargaLayout />
-            </RequireRole>
-          }
-        >
-
-          {/* Dashboard */}
-          <Route
-            path="/dashboard/warga"
-            element={<DashboardWarga />}
-          />
-
-          {/* Proyek */}
-          <Route
-            path="/proyek"
-            element={<ProjectList />}
-          />
+      <ErrorBoundary>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
           <Route
-            path="/proyek/:id"
-            element={<ProjectDetail />}
-          />
+            element={
+              <RequireRole role="warga">
+                <WargaLayout />
+              </RequireRole>
+            }
+          >
+            <Route path="/dashboard/warga" element={<DashboardWarga />} />
+            <Route path="/proyek" element={<ProjectList />} />
+            <Route path="/proyek/:id" element={<ProjectDetail />} />
+            <Route path="/proyek/:id/dokumentasi" element={<ProjectDocumentation />} />
+            <Route path="/laporan/buat" element={<CreateReport />} />
+            <Route path="/laporan" element={<MyReports />} />
+            <Route path="/laporan/:id" element={<ReportDetail />} />
+            <Route path="/profil" element={<WargaProfile />} />
+          </Route>
 
           <Route
-            path="/proyek/:id/dokumentasi"
-            element={<ProjectDocumentation />}
-          />
-
-          {/* Laporan */}
-          <Route
-            path="/laporan/buat"
-            element={<CreateReport />}
-          />
-
-          <Route
-            path="/laporan"
-            element={<MyReports />}
-          />
-
-          <Route
-            path="/laporan/:id"
-            element={<ReportDetail />}
-          />
-
-          {/* Profil */}
-          <Route
-            path="/profil"
-            element={<WargaProfile />}
-          />
-
-        </Route>
-
-
-        {/* ==================================
-            PUPR ROUTES
-        ================================== */}
-
-        <Route
-          element={
-            <RequireRole role="pupr">
-              <PuprLayout />
-            </RequireRole>
-          }
-        >
-
-          {/* Dashboard */}
-          <Route
-            path="/dashboard/pupr"
-            element={<DashboardPupr />}
-          />
-
-          {/* Manajemen Proyek */}
-          <Route
-            path="/pupr/proyek"
-            element={<PuprProjectList />}
-          />
+            element={
+              <RequireRole role="pupr">
+                <PuprLayout />
+              </RequireRole>
+            }
+          >
+            <Route path="/dashboard/pupr" element={<DashboardPupr />} />
+            <Route path="/pupr/proyek" element={<PuprProjectList />} />
+            <Route path="/pupr/proyek/buat" element={<CreateProject />} />
+            <Route path="/pupr/proyek/:id" element={<PuprProjectDetail />} />
+            <Route path="/pupr/laporan" element={<PuprReportList />} />
+            <Route path="/pupr/laporan/:id" element={<PuprReportDetail />} />
+            <Route path="/pupr/profil" element={<PuprProfile />} />
+          </Route>
 
           <Route
-            path="/pupr/proyek/buat"
-            element={<CreateProject />}
+            path="*"
+            element={
+              <div style={{ padding: 24, color: '#fff', background: '#111827', minHeight: '100vh' }}>
+                <h2>404 - Rute tidak cocok</h2>
+                <p>Pathname: {window.location.pathname}</p>
+                <Link to="/dashboard/pupr" style={{ color: '#fde047' }}>
+                  Coba ke /dashboard/pupr
+                </Link>
+              </div>
+            }
           />
-
-          <Route
-            path="/pupr/proyek/:id"
-            element={<PuprProjectDetail />}
-          />
-
-          {/* Manajemen Laporan */}
-          <Route
-            path="/pupr/laporan"
-            element={<PuprReportList />}
-          />
-
-          <Route
-            path="/pupr/laporan/:id"
-            element={<PuprReportDetail />}
-          />
-
-          {/* Profil */}
-          <Route
-            path="/pupr/profil"
-            element={<PuprProfile />}
-          />
-
-        </Route>
-
-
-        {/* ==================================
-            FALLBACK ROUTE
-        ================================== */}
-
-        <Route
-          path="*"
-          element={<Navigate to="/" replace />}
-        />
-
-      </Routes>
+        </Routes>
+      </ErrorBoundary>
     </Router>
   );
 }

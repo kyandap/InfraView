@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import API from '../services/api';
 import '../styles/global.css';
 
 const resolveImageUrl = (raw) => {
@@ -51,11 +51,12 @@ export default function DashboardWarga() {
         Authorization: `Bearer ${token}`,
       };
 
+      // Ambil data dari backend Railway melalui API instance.
       const [verifyRes, projectsRes, reportsRes] =
         await Promise.allSettled([
-          axios.get('/api/auth/verify', { headers }),
-          axios.get('/api/projects', { headers }),
-          axios.get('/api/reports', { headers }),
+          API.get('/api/auth/verify', { headers }),
+          API.get('/api/projects', { headers }),
+          API.get('/api/reports', { headers }),
         ]);
 
       if (cancelled) return;
@@ -71,6 +72,12 @@ export default function DashboardWarga() {
             ...verifiedUser,
           }));
         }
+      } else {
+        console.error(
+          'Verify user error:',
+          verifyRes.reason?.response?.data ||
+          verifyRes.reason?.message
+        );
       }
 
       let projectList = [];
@@ -85,7 +92,8 @@ export default function DashboardWarga() {
       } else {
         console.error(
           'Fetch projects error:',
-          projectsRes.reason
+          projectsRes.reason?.response?.data ||
+          projectsRes.reason?.message
         );
       }
 
@@ -99,7 +107,6 @@ export default function DashboardWarga() {
             project.uuid ??
             project._id;
 
-          // Tetap gunakan foto yang sudah tersedia dari endpoint proyek.
           const existingImage =
             project.image ||
             project.photo ||
@@ -109,7 +116,7 @@ export default function DashboardWarga() {
           if (!projectId) return project;
 
           try {
-            const progressRes = await axios.get(
+            const progressRes = await API.get(
               `/api/projects/${projectId}/progress`,
               { headers }
             );
@@ -117,7 +124,6 @@ export default function DashboardWarga() {
             const progressList =
               progressRes.data?.data || [];
 
-            // Progress diurutkan terbaru lebih dahulu oleh backend.
             const latestProgress = Array.isArray(progressList)
               ? progressList[0]
               : null;
@@ -161,14 +167,24 @@ export default function DashboardWarga() {
       } else {
         console.error(
           'Fetch reports error:',
-          reportsRes.reason
+          reportsRes.reason?.response?.data ||
+          reportsRes.reason?.message
         );
       }
 
       setLoading(false);
     };
 
-    init();
+    init().catch((err) => {
+      console.error(
+        'Dashboard initialization error:',
+        err.response?.data || err.message
+      );
+
+      if (!cancelled) {
+        setLoading(false);
+      }
+    });
 
     return () => {
       cancelled = true;
@@ -251,13 +267,13 @@ export default function DashboardWarga() {
     (p) =>
       !p.status ||
       ['active', 'berjalan', 'diproses'].includes(
-        p.status.toLowerCase()
+        String(p.status).toLowerCase()
       )
   );
 
   const completedReports = reports.filter((r) =>
     ['completed', 'selesai'].includes(
-      (r.status || '').toLowerCase()
+      String(r.status || '').toLowerCase()
     )
   );
 

@@ -1,14 +1,35 @@
+
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import '../styles/global.css';
 
+
+const resolveImageUrl = (raw) => {
+  if (!raw) return '';
+
+  const url = String(raw).trim();
+
+  if (
+    url.startsWith('http://') ||
+    url.startsWith('https://') ||
+    url.startsWith('data:')
+  ) {
+    return url;
+  }
+
+  return url.startsWith('/') ? url : `/${url}`;
+};
+
+
 export default function ProjectDetail() {
   const { id } = useParams();
+
   const [project, setProject] = useState(null);
   const [progressData, setProgressData] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(true);
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -16,6 +37,7 @@ export default function ProjectDetail() {
 
     const fetchProjectDetail = async () => {
       const token = localStorage.getItem('infraview_token');
+
       if (!token) {
         navigate('/login', { replace: true });
         return;
@@ -30,40 +52,86 @@ export default function ProjectDetail() {
       try {
         const [projRes, progRes] = await Promise.allSettled([
           axios.get(`/api/projects/${id}`, {
-            headers: { Authorization: `Bearer ${token}` },
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
           }),
+
           axios.get(`/api/projects/${id}/progress`, {
-            headers: { Authorization: `Bearer ${token}` },
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
           }),
         ]);
 
+        // Mengambil detail proyek
         if (projRes.status === 'fulfilled') {
-          const raw = projRes.value.data?.data || projRes.value.data || null;
-          if (!cancelled) setProject(raw);
+          const raw =
+            projRes.value.data?.data ||
+            projRes.value.data ||
+            null;
+
+          if (!cancelled) {
+            setProject(raw);
+          }
         } else {
           const msg =
             projRes.reason?.response?.data?.message ||
             `Gagal memuat detail proyek (ID: ${id}).`;
-          if (!cancelled) setErrorMsg(msg);
+
+          if (!cancelled) {
+            setErrorMsg(msg);
+          }
         }
 
+        // Mengambil data progres proyek
         if (progRes.status === 'fulfilled') {
-          const rawProg = progRes.value.data?.data || progRes.value.data || null;
-          if (!cancelled) setProgressData(rawProg);
+          const rawProg =
+            progRes.value.data?.data ||
+            progRes.value.data ||
+            [];
+
+          const progressList = Array.isArray(rawProg)
+            ? rawProg
+            : rawProg
+              ? [rawProg]
+              : [];
+
+          if (!cancelled) {
+            setProgressData(progressList[0] || null);
+          }
+        } else {
+          console.error(
+            'Gagal mengambil data progres:',
+            progRes.reason?.response?.data ||
+            progRes.reason?.message
+          );
+
+          if (!cancelled) {
+            setProgressData(null);
+          }
         }
       } catch (err) {
-        console.error('Fetch project detail error:', err.response?.data || err.message);
+        console.error(
+          'Fetch project detail error:',
+          err.response?.data || err.message
+        );
+
         if (!cancelled) {
           setErrorMsg(
-            err.response?.data?.message || 'Terjadi kesalahan saat memuat proyek.'
+            err.response?.data?.message ||
+            'Terjadi kesalahan saat memuat proyek.'
           );
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     fetchProjectDetail();
+
     return () => {
       cancelled = true;
     };
@@ -71,15 +139,19 @@ export default function ProjectDetail() {
 
   const formatLabel = (text) => {
     if (!text) return '-';
+
     return String(text)
-      .replace(/_/g, ' ')
+      .replace(/\_/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase());
   };
 
   const formatDate = (dateStr) => {
     if (!dateStr) return '-';
+
     const d = new Date(dateStr);
+
     if (Number.isNaN(d.getTime())) return dateStr;
+
     return d.toLocaleDateString('id-ID', {
       day: 'numeric',
       month: 'long',
@@ -89,7 +161,9 @@ export default function ProjectDetail() {
 
   const formatRupiah = (val) => {
     const num = Number(val);
+
     if (!val || Number.isNaN(num)) return '-';
+
     return new Intl.NumberFormat('id-ID', {
       style: 'currency',
       currency: 'IDR',
@@ -114,6 +188,7 @@ export default function ProjectDetail() {
             ← Kembali ke Daftar Proyek
           </Link>
         </div>
+
         <div className="warga-alert-error">
           {errorMsg || 'Proyek tidak ditemukan.'}
         </div>
@@ -122,52 +197,114 @@ export default function ProjectDetail() {
   }
 
   const projectId =
-    project.id ?? project.project_id ?? project.id_proyek ?? project._id ?? id;
+    project.id ??
+    project.project_id ??
+    project.id_proyek ??
+    project._id ??
+    id;
+
   const projectName =
-    project.name || project.title || project.project_name || 'Proyek Infrastruktur';
+    project.name ||
+    project.title ||
+    project.project_name ||
+    'Proyek Infrastruktur';
+
   const category = formatLabel(
-    project.category || project.infrastructure_type || 'Infrastruktur'
+    project.category ||
+    project.infrastructure_type ||
+    project.category_name ||
+    'Infrastruktur'
   );
+
   const status = project.status || 'Berjalan';
   const location = project.location || 'Lokasi belum ditetapkan';
+
   const description =
-    project.description || 'Belum ada deskripsi untuk proyek ini.';
+    project.description ||
+    'Belum ada deskripsi untuk proyek ini.';
+
+  // Mengambil persentase progres dari data progres terbaru
   const pct = Math.round(
     Number(
+      progressData?.progress_percentage ??
       progressData?.actual_progress ??
-        progressData?.progress ??
-        project.actual_progress ??
-        project.progress ??
-        0
+      progressData?.progress ??
+      project.actual_progress ??
+      project.progress ??
+      0
     )
   );
+
   const targetPct = Math.round(
-    Number(project.target_progress ?? progressData?.target_progress ?? 100)
+    Number(
+      project.target_progress ??
+      progressData?.target_progress ??
+      100
+    )
   );
+
   const budget = formatRupiah(project.budget);
-  const startDate = formatDate(project.start_date || project.startDate);
-  const endDate = formatDate(project.end_date || project.endDate);
-  const imgUrl = project.image || project.photo || project.photo_url || project.thumbnail;
+
+  const startDate = formatDate(
+    project.start_date || project.startDate
+  );
+
+  const endDate = formatDate(
+    project.end_date || project.endDate
+  );
+
+  // Mengambil foto dari media dokumentasi progres
+  const imageMedia = progressData?.media?.find(
+    (item) =>
+      item.media_type === 'image' &&
+      item.media_url
+  );
+
+  const imgUrl = resolveImageUrl(
+    imageMedia?.media_url ||
+    project.image ||
+    project.photo ||
+    project.photo_url ||
+    project.thumbnail
+  );
 
   return (
     <div className="warga-dashboard-wrap">
+
       <div>
         <Link to="/proyek" className="warga-action-link">
           ← Kembali ke Daftar Proyek
         </Link>
       </div>
 
-      {/* Header Proyek */}
       <header className="warga-hero-header">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-            <span className="featured-tag">{category}</span>
-            <span className={`warga-badge status-${status.toLowerCase()}`}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              marginBottom: 6,
+            }}
+          >
+            <span className="featured-tag">
+              {category}
+            </span>
+
+            <span
+              className={`warga-badge status-${status.toLowerCase()}`}
+            >
               {formatLabel(status)}
             </span>
           </div>
-          <h1 className="warga-page-title">{projectName}</h1>
-          <p className="warga-page-subtitle">{location}</p>
+
+          <h1 className="warga-page-title">
+            {projectName}
+          </h1>
+
+          <p className="warga-page-subtitle">
+            {location}
+          </p>
         </div>
 
         <Link
@@ -178,25 +315,49 @@ export default function ProjectDetail() {
         </Link>
       </header>
 
-      {/* Grid Utama */}
       <div className="warga-split-grid">
-        {/* Kiri: Progres & Deskripsi */}
+
         <div className="warga-col-stack">
+
           <section className="warga-panel-box accent-yellow">
             <div className="warga-section-header">
               <h2>Progres Terkini</h2>
-              <strong style={{ color: 'var(--yellow)', fontFamily: 'Sora, sans-serif', fontSize: '1.15rem' }}>
+
+              <strong
+                style={{
+                  color: 'var(--yellow)',
+                  fontFamily: 'Sora, sans-serif',
+                  fontSize: '1.15rem',
+                }}
+              >
                 {pct}%
               </strong>
             </div>
 
-            <div className="warga-progress-bar" style={{ height: 10, marginBottom: 10 }}>
-              <div className="warga-progress-fill" style={{ width: `${pct}%` }} />
+            <div
+              className="warga-progress-bar"
+              style={{
+                height: 10,
+                marginBottom: 10,
+              }}
+            >
+              <div
+                className="warga-progress-fill"
+                style={{ width: `${pct}%` }}
+              />
             </div>
 
-            <div className="progress-meta-row" style={{ marginBottom: 0 }}>
-              <span>Realisasi: <strong>{pct}%</strong> selesai</span>
-              <span>Target: <strong>{targetPct}%</strong></span>
+            <div
+              className="progress-meta-row"
+              style={{ marginBottom: 0 }}
+            >
+              <span>
+                Realisasi: <strong>{pct}%</strong> selesai
+              </span>
+
+              <span>
+                Target: <strong>{targetPct}%</strong>
+              </span>
             </div>
           </section>
 
@@ -204,7 +365,14 @@ export default function ProjectDetail() {
             <div className="warga-section-header">
               <h2>Deskripsi Proyek</h2>
             </div>
-            <p style={{ fontSize: '0.92rem', color: 'var(--text-muted)', lineHeight: 1.65 }}>
+
+            <p
+              style={{
+                fontSize: '0.92rem',
+                color: 'var(--text-muted)',
+                lineHeight: 1.65,
+              }}
+            >
               {description}
             </p>
 
@@ -220,34 +388,76 @@ export default function ProjectDetail() {
                   marginTop: 14,
                   border: '1px solid var(--border)',
                 }}
+                onError={(e) => {
+                  console.error('Gagal memuat foto proyek:', imgUrl);
+                  e.currentTarget.style.display = 'none';
+                }}
               />
             )}
+
+            {!imgUrl && (
+              <p
+                style={{
+                  marginTop: 14,
+                  fontSize: '0.85rem',
+                  color: 'var(--text-muted)',
+                }}
+              >
+                Belum ada foto dokumentasi proyek.
+              </p>
+            )}
           </section>
+
         </div>
 
-        {/* Kanan: Informasi Proyek */}
         <aside className="warga-col-stack">
+
           <section className="warga-panel-box accent-coral">
             <div className="warga-section-header">
               <h2>Informasi Proyek</h2>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div className="editorial-list-row" style={{ cursor: 'default', borderLeftColor: 'var(--yellow)' }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 12,
+              }}
+            >
+
+              <div
+                className="editorial-list-row"
+                style={{
+                  cursor: 'default',
+                  borderLeftColor: 'var(--yellow)',
+                }}
+              >
                 <div className="editorial-row-info">
                   <span>Lokasi</span>
                   <h4>{location}</h4>
                 </div>
               </div>
 
-              <div className="editorial-list-row" style={{ cursor: 'default', borderLeftColor: 'var(--mint)' }}>
+              <div
+                className="editorial-list-row"
+                style={{
+                  cursor: 'default',
+                  borderLeftColor: 'var(--mint)',
+                }}
+              >
                 <div className="editorial-row-info">
                   <span>Anggaran</span>
                   <h4>{budget}</h4>
                 </div>
               </div>
 
-              <div className="editorial-list-row" style={{ cursor: 'default', borderLeftColor: 'var(--soft-blue)' }}>
+              <div
+                className="editorial-list-row"
+                style={{
+                  cursor: 'default',
+                  borderLeftColor: 'var(--soft-blue)',
+                }}
+              >
                 <div className="editorial-row-info">
                   <span>Tanggal Mulai</span>
                   <h4>{startDate}</h4>
@@ -255,7 +465,13 @@ export default function ProjectDetail() {
               </div>
 
               {endDate !== '-' && (
-                <div className="editorial-list-row" style={{ cursor: 'default', borderLeftColor: 'var(--rose-pink)' }}>
+                <div
+                  className="editorial-list-row"
+                  style={{
+                    cursor: 'default',
+                    borderLeftColor: 'var(--rose-pink)',
+                  }}
+                >
                   <div className="editorial-row-info">
                     <span>Target Selesai</span>
                     <h4>{endDate}</h4>
@@ -263,18 +479,27 @@ export default function ProjectDetail() {
                 </div>
               )}
 
-              {(project.latitude && project.longitude) && (
-                <div className="editorial-list-row" style={{ cursor: 'default', borderLeftColor: 'var(--soft-pink)' }}>
+              {project.latitude && project.longitude && (
+                <div
+                  className="editorial-list-row"
+                  style={{
+                    cursor: 'default',
+                    borderLeftColor: 'var(--soft-pink)',
+                  }}
+                >
                   <div className="editorial-row-info">
                     <span>Koordinat</span>
+
                     <h4 style={{ fontSize: '0.84rem' }}>
                       {project.latitude}, {project.longitude}
                     </h4>
                   </div>
                 </div>
               )}
+
             </div>
           </section>
+
         </aside>
       </div>
     </div>

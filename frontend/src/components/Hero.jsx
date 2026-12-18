@@ -9,7 +9,7 @@ export default function Hero() {
             <Star size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: 6 }} />
             Transparansi Infrastruktur Publik
           </span>
-          <h1>See Progress.<br /><span className="hl">Ensure Accountability.</span></h1>
+          <h1>Pantau Progres.<br /><span className="hl">Wujudkan Transparansi.</span></h1>
           <p className="lead">InfraView membantu masyarakat memantau pembangunan, mulai dari rencana, 
             proses pengerjaan, hingga selesai. Semua informasi dapat dilihat secara terbuka.</p>
           <div className="hero-ctas">

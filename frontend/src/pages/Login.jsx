@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -19,6 +20,7 @@ export default function LoginPage() {
 
     const trimmedEmail = email.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
     if (!emailRegex.test(trimmedEmail)) {
       setError('Format email tidak valid');
       return;
@@ -46,21 +48,28 @@ export default function LoginPage() {
         return;
       }
 
-      // Verify token with backend to confirm authenticated role
-      const verifyResponse = await axios.get(`${API_BASE}/auth/verify`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const verifyResponse = await axios.get(
+        `${API_BASE}/auth/verify`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-      const verifiedRole = verifyResponse.data?.user?.role || user.role;
+      const verifiedRole =
+        verifyResponse.data?.user?.role || user.role;
+
       const verifiedUser = {
         ...user,
         role: verifiedRole,
       };
 
       localStorage.setItem('infraview_token', token);
-      localStorage.setItem('infraview_user', JSON.stringify(verifiedUser));
+      localStorage.setItem(
+        'infraview_user',
+        JSON.stringify(verifiedUser)
+      );
 
       if (verifiedRole === 'warga') {
         navigate('/dashboard/warga');
@@ -72,15 +81,23 @@ export default function LoginPage() {
         setError('Role tidak dikenali');
       }
     } catch (err) {
-      console.error('Login error:', err.response?.data || err.message);
+      console.error(
+        'Login error:',
+        err.response?.data || err.message
+      );
+
       if (err.response?.status === 401) {
         setError('Email atau password salah');
       } else if (err.response?.status === 429) {
-        setError('Terlalu banyak percobaan login. Silakan coba lagi nanti.');
+        setError(
+          'Terlalu banyak percobaan login. Silakan coba lagi nanti.'
+        );
       } else if (err.response?.data?.message) {
         setError(err.response.data.message);
       } else {
-        setError('Login gagal. Pastikan server backend berjalan dan coba lagi.');
+        setError(
+          'Login gagal. Pastikan server backend berjalan dan coba lagi.'
+        );
       }
     } finally {
       setLoading(false);
@@ -90,7 +107,7 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <div className="login-wrapper">
-        {/* Illustration Area - left on desktop */}
+
         <div className="login-illustration" aria-hidden="true">
           <div className="clouds">
             <div className="cloud c-left" />
@@ -98,9 +115,16 @@ export default function LoginPage() {
           </div>
 
           <div className="login-illust-copy">
-            <span className="illust-badge">Transparansi Infrastruktur</span>
-            <h1>Pantau Proyek &amp; Lapor Kerusakan Sekitarmu</h1>
-            <p>Masuk ke InfraView untuk melihat progres pembangunan daerah dan menyampaikan laporan langsung ke Dinas PUPR.</p>
+            <span className="illust-badge">
+              Transparansi Infrastruktur
+            </span>
+            <h1>
+              Pantau Proyek &amp; Lapor Kerusakan Sekitarmu
+            </h1>
+            <p>
+              Masuk ke InfraView untuk melihat progres pembangunan
+              daerah dan menyampaikan laporan langsung ke Dinas PUPR.
+            </p>
           </div>
 
           <div className="login-city-scape">
@@ -115,6 +139,7 @@ export default function LoginPage() {
                 <div className="building b4" />
                 <div className="building b1" />
               </div>
+
               <div className="city-buildings">
                 <div className="building b1" />
                 <div className="building b2" />
@@ -126,6 +151,7 @@ export default function LoginPage() {
                 <div className="building b1" />
               </div>
             </div>
+
             <div className="construction-crane">
               <div className="crane-arm" />
               <div className="crane-hook" />
@@ -135,26 +161,36 @@ export default function LoginPage() {
 
           <div className="login-sidewalk">
             <div className="mascot-container">
-              <img src="/images/mascot.png" alt="Maskot InfraView" />
+              <img
+                src="/images/mascot.png"
+                alt="Maskot InfraView"
+              />
               <div className="mascot-shadow" />
             </div>
+
             <div className="road">
               <div className="road-lines" />
             </div>
           </div>
         </div>
 
-        {/* Form Area - right on desktop */}
         <div className="login-form-area">
           <div className="login-card">
+
             <Link to="/" className="auth-back-link">
               ← Kembali ke Beranda
             </Link>
 
             <div className="login-brand">
-              <img src="/images/logo.png" alt="InfraView Logo" className="login-logo-img" />
+              <img
+                src="/images/logo.png"
+                alt="InfraView Logo"
+                className="login-logo-img"
+              />
               <h2>Welcome Back!</h2>
-              <p className="login-subtitle">Masuk ke akun InfraView kamu</p>
+              <p className="login-subtitle">
+                Masuk ke akun InfraView kamu
+              </p>
             </div>
 
             {error && (
@@ -164,14 +200,23 @@ export default function LoginPage() {
             )}
 
             <form onSubmit={handleLogin} className="login-form">
+
               <div className="form-group">
                 <label htmlFor="login-email" className="form-label">
-                  <svg className="form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <svg
+                    className="form-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
                     <rect x="2" y="4" width="20" height="16" rx="3" />
                     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                   </svg>
                   Email
                 </label>
+
                 <input
                   type="email"
                   id="login-email"
@@ -183,18 +228,29 @@ export default function LoginPage() {
                   required
                   autoComplete="email"
                   className="form-input"
-                  placeholder="masukin@email.com"
+                  placeholder="Masukkan email"
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="login-password" className="form-label">
-                  <svg className="form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <label
+                  htmlFor="login-password"
+                  className="form-label"
+                >
+                  <svg
+                    className="form-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
                     <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                   </svg>
                   Password
                 </label>
+
                 <div className="form-input-wrapper">
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -209,20 +265,45 @@ export default function LoginPage() {
                     className="form-input has-toggle"
                     placeholder="Masukkan password"
                   />
+
                   <button
                     type="button"
                     className="toggle-password"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                    onClick={() =>
+                      setShowPassword((prev) => !prev)
+                    }
+                    aria-label={
+                      showPassword
+                        ? 'Sembunyikan password'
+                        : 'Tampilkan password'
+                    }
                   >
                     {showPassword ? (
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="18"
+                        height="18"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
                         <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
                         <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
                         <line x1="1" y1="1" x2="23" y2="23" />
                       </svg>
                     ) : (
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="18"
+                        height="18"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                         <circle cx="12" cy="12" r="3" />
                       </svg>
@@ -247,9 +328,11 @@ export default function LoginPage() {
                   </Link>
                 </span>
               </div>
+
             </form>
           </div>
         </div>
+
       </div>
     </div>
   );

@@ -1024,3 +1024,56 @@ section {
   object-fit: contain;
   display: block;
 }
+
+.floating-lapor-btn {
+  position: fixed;
+  right: 75px;
+  bottom: 75px;
+  z-index: 1300;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  padding: 14px 22px;
+  border-radius: 999px;
+
+  background: linear-gradient(135deg, var(--yellow), #ff9d5c);
+  color: var(--midnight-navy);
+
+  font-family: 'Sora', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 28px rgba(255, 200, 50, 0.3);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.floating-lapor-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(255, 200, 50, 0.45);
+}
+
+.lapor-arrow {
+  font-size: 1.1rem;
+  transition: transform 0.25s ease;
+}
+
+.floating-lapor-btn:hover .lapor-arrow {
+  transform: translate(3px, -3px);
+}
+
+@media (max-width: 768px) {
+  .floating-lapor-btn {
+    right: 18px;
+    bottom: 75px;
+    padding: 12px 18px;
+    font-size: 0.82rem;
+  }
+}

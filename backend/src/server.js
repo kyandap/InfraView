@@ -43,6 +43,10 @@ app.use(express.json({ limit: '2mb' }));
 // Static files
 app.use(
     '/uploads',
+    (req, res, next) => {
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+        next();
+    },
     express.static(path.join(__dirname, '../uploads'))
 );
 
